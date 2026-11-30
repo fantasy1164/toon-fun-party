@@ -11,6 +11,7 @@ import { setMusicVolume, playMusic } from '../core/audio.js';
 import { englishSection, englishChange, englishClick, englishMounted } from './englishParent.js';
 import { timesSection, timesClick, timesBadge } from './timesParent.js';
 import { zhuyinSection, zhuyinClick, zhuyinBadge } from './zhuyinParent.js';
+import { poemSection, poemClick, poemBadge } from './poemParent.js';
 import { testSection, testClick, testChange, testReset } from './testParent.js';
 
 const NAMES = { yh: '妍卉', xz: '向澤' };
@@ -123,6 +124,7 @@ export function openParent(onClose, { onStamp } = {}) {
     ['english', '英文複習', enN ? `<b class="bd soft">${enN}</b>` : ''],
     ['times', '乘法', timesBadge()],
     ['zhuyin', '注音', zhuyinBadge()],
+    ['poem', '詩詞', poemBadge()],
     ['time', '作息', ''],
     ['fest', '節日', ''],
     ['look', '畫面聲音', ''],
@@ -152,6 +154,7 @@ export function openParent(onClose, { onStamp } = {}) {
 
       ${pane('times', timesSection())}
       ${pane('zhuyin', zhuyinSection())}
+      ${pane('poem', poemSection())}
 
       ${pane('time', `
       <h2>時間設定</h2>
@@ -288,6 +291,7 @@ export function openParent(onClose, { onStamp } = {}) {
     const id = e.target.dataset?.id;
     if (act && timesClick(act, e, node)) return;
     if (act && zhuyinClick(act, e, node)) return;
+    if (act && poemClick(act, e, node)) return;
     if (act && testClick(act, e, node)) return;
     if (act === 'stamp') {
       const row = e.target.closest('.stamp-row');

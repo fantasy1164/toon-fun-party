@@ -995,10 +995,10 @@ html, body {
 .tg-pick .tg-choice .badge { position: absolute; right: -14px; top: -14px; width: 104px; height: 104px; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 0 rgba(0, 0, 0, .12); }
 .tg-pick .tg-choices.n3 .tg-choice .badge svg { transform: none; }
 /* 四、五個選項（學堂：遊戲、書包、功課、乘法、注音）排兩排 */
-.tg-pick .tg-choices.n4, .tg-pick .tg-choices.n5 { top: 130px; height: 660px; flex-wrap: wrap; align-content: center; gap: 46px 50px; }
+.tg-pick .tg-choices.n4, .tg-pick .tg-choices.n5, .tg-pick .tg-choices.n6 { top: 130px; height: 660px; flex-wrap: wrap; align-content: center; gap: 46px 50px; }
 .tg-pick .tg-choices.n4 { padding: 0 110px; }
-.tg-pick .tg-choices.n4 .tg-choice, .tg-pick .tg-choices.n5 .tg-choice { width: 205px; height: 205px; flex: none; }
-.tg-pick .tg-choices.n4 .tg-choice > svg, .tg-pick .tg-choices.n5 .tg-choice > svg { transform: scale(.72); }
+.tg-pick .tg-choices.n4 .tg-choice, .tg-pick .tg-choices.n5 .tg-choice, .tg-pick .tg-choices.n6 .tg-choice { width: 205px; height: 205px; flex: none; }
+.tg-pick .tg-choices.n4 .tg-choice > svg, .tg-pick .tg-choices.n5 .tg-choice > svg, .tg-pick .tg-choices.n6 .tg-choice > svg { transform: scale(.72); }
 .tg-pick .tg-choices.n4 .tg-choice .badge, .tg-pick .tg-choices.n5 .tg-choice .badge { width: 80px; height: 80px; right: -10px; top: -10px; }
 .tg-pick .tg-choices.n4 .tg-choice .badge svg, .tg-pick .tg-choices.n5 .tg-choice .badge svg { transform: scale(.75); }
 .tg-pick .tg-choice.picked { animation: pulse .25s ease-in-out infinite alternate; box-shadow: 0 0 0 16px #ffd34d, 0 14px 0 16px rgba(0, 0, 0, .12); }
@@ -2201,3 +2201,37 @@ body.turn-xz .tg .tg-ok:not(.play) { right: 150px; background: #19b45a; }
 .parent .zg-work figcaption { font-size: 16px; color: #8a7a66; }
 /* 家長頁：按鈕裡的圖、小字不接點擊，點到哪裡都算點到按鈕（11/27 修：情境快捷點到下面的小字沒反應） */
 .parent button * { pointer-events: none; }
+
+/* ---------- 詩詞複習（11/30）---------- */
+.poem .chalk { display: none; }
+.poem .po-board { position: absolute; left: 250px; top: 70px; width: 900px; z-index: 8; display: none; flex-direction: column; align-items: center; pointer-events: none; }
+.poem .po-board.show { display: flex; }
+.poem .po-title { height: 56px; display: flex; gap: 18px; align-items: baseline; color: #fff; text-shadow: 0 3px 0 rgba(0,0,0,.35); }
+.poem .po-title b { font-size: 46px; letter-spacing: 6px; } .poem .po-title i { font-style: normal; font-size: 28px; opacity: .9; }
+.poem .po-row { display: flex; gap: 22px; }
+.poem .po-frame { width: 204px; padding: 7px; border: 0; border-radius: 22px; background: #fffaf0; box-shadow: 0 8px 0 rgba(0,0,0,.18); display: flex; flex-direction: column; align-items: center; gap: 4px;
+  opacity: 0; transform: scale(.4) translateY(40px); transition: transform .45s cubic-bezier(.34,1.56,.64,1), opacity .3s, box-shadow .3s; pointer-events: auto; }
+.poem .po-frame svg { display: block; }
+.poem .po-frame span { font-size: 30px; font-weight: 800; color: #3a2a22; letter-spacing: 3px; }
+.poem .po-frame.in { opacity: 1; transform: none; }
+.poem .po-frame.on, .poem .po-board.all-on .po-frame { box-shadow: 0 0 0 7px #ffd34d, 0 8px 0 rgba(0,0,0,.18); transform: scale(1.06); }
+.poem .po-frame.glow { box-shadow: 0 0 0 7px var(--glow, #ffd000), 0 0 26px var(--glow, #ffd000); animation: pulse .6s ease-in-out infinite alternate; }
+.poem .po-board.quiz .po-frame:not(.on) { opacity: .35; }
+.poem .po-tray { position: absolute; left: 270px; top: 470px; width: 880px; z-index: 9; display: none; justify-content: center; gap: 22px; }
+.poem .po-tray.show { display: flex; }
+.poem .po-pick { padding: 6px; border: 0; border-radius: 20px; background: #fffaf0; box-shadow: 0 8px 0 rgba(0,0,0,.18); }
+.poem .po-pick svg { display: block; }
+.poem .po-pick.used { visibility: hidden; }
+.poem .po-pick.nope { animation: shakehead .4s; }
+.poem .po-pick.glow { box-shadow: 0 0 0 7px var(--glow, #ffd000), 0 0 24px var(--glow, #ffd000); animation: pulse .6s ease-in-out infinite alternate; }
+.poem .kt-cards { top: 470px; }
+.parent .pm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+.parent .pm-card { border-radius: 16px; background: #fff; padding: 12px 14px; box-shadow: 0 3px 0 rgba(0,0,0,.08); font-size: 20px; }
+.parent .pm-card.next { box-shadow: 0 0 0 4px #ffb300; }
+.parent .pm-card h3 { margin: 6px 0 2px; font-size: 26px; } .parent .pm-card h3 small { font-size: 18px; color: #8a7a6a; font-weight: 400; }
+.parent .pm-pics { display: flex; gap: 4px; }
+.parent .pm-text { margin: 4px 0 8px; font-size: 22px; letter-spacing: 1px; }
+.parent .pm-kid { display: flex; align-items: center; gap: 8px; margin: 4px 0; font-size: 18px; flex-wrap: wrap; }
+.parent .pm-kid .pm-known { font-size: 16px; padding: 4px 10px; margin-left: auto; }
+.parent .pm-kid .pm-known.on { background: #d8f5dd; color: #1d7a34; }
+.parent .pm-msg { font-weight: 700; }

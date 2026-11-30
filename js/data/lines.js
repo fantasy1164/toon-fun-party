@@ -1,6 +1,8 @@
 // 台詞表。{name} 會換成正在玩的小孩名字。
 // 每句可以是所有角色共用的字串，或是 { dudu, kiki } 各自的說法。
 // 語音檔放 assets/voice/<角色>/<台詞id>.mp3；含 {name} 的句子檔名為 <台詞id>.<yh|xz|both>.mp3。
+import { POEMS as _POEMS, MEANING as _MEANING } from './poems.js';
+
 export const LINES = {
   // ---- 通用 ----
   hello: { dudu: '{name}，你好。我是嘟嘟。', kiki: '嗨！{name}！我是奇奇，一起玩吧！' },
@@ -2223,5 +2225,31 @@ Object.assign(LINES, {
     bus_miss: { kiki: '啊，我們要坐的公車開走了！沒關係，等下一班，這次要招手喔。' },
     bus_bell_early2: { pupu: '還不是這一站喔，仔細聽廣播。' },
     bus_bell_hint: { pupu: '到了喔！就是這一站，快按下車鈴。' },
+  });
+}
+
+// ---------- 11/30 詩詞複習（咕咕老師）----------
+{
+  const L = {};
+  for (const p of _POEMS) {
+    L[`po_${p.id}_t`] = { gugu: `《${p.title}》，${p.author}。` };
+    p.lines.forEach((ln, i) => { L[`po_${p.id}_${i + 1}`] = { gugu: `${ln}${i % 2 ? '。' : '，'}` }; });
+    L[`po_${p.id}_all`] = { gugu: `${p.lines[0]}，${p.lines[1]}。${p.lines[2]}，${p.lines[3]}。` };
+    L[`po_${p.id}_m`] = { gugu: _MEANING[p.id] };
+  }
+  Object.assign(LINES, L, {
+    po_hello: { gugu: '今天我們來念唐詩！先仔細聽老師念。' },
+    po_done_today: { gugu: '今天的新詩已經念過了，我們再來複習一首。' },
+    po_echo: { gugu: '換你了！老師念一句，你跟著大聲念一句，念完點一下那張圖。' },
+    po_echo_ok: { gugu: '念得好清楚！' },
+    po_next_q: { gugu: '仔細聽，老師念一句，下一句是哪一張圖？' },
+    po_next_wrong: { gugu: '不是這一句喔。下一句是：' },
+    po_order: { gugu: '圖都弄亂了！從第一句開始，照順序點圖，一邊點一邊念。' },
+    po_order_ok: { gugu: '四句都排對了，你記得好清楚！' },
+    po_together: { gugu: '我們一起從頭念一次！' },
+    po_review: { gugu: '再複習一首我們學過的詩。' },
+    dn_poem: { gugu: '{name}仔細聽、大聲跟著念，還記住了每一句的順序，學會了一首新的詩！' },
+    dn_poem_rv: { gugu: '{name}仔細聽、大聲跟著念，把學過的詩記得更熟了！' },
+    po_mission: { gugu: '回家念給爸爸媽媽聽，也跟他們說說這首詩在說什麼。' },
   });
 }

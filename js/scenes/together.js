@@ -55,6 +55,8 @@ const MODES = {
   times: { host: 'gugu', track: 'study', icon: 'times' },
   // 注音課（11/27）：學堂，妍卉在才出現（scenes/zhuyin.js）
   zhuyin: { host: 'gugu', track: 'study', icon: 'zhuyin' },
+  // 詩詞複習（11/30）：學堂，兩個小孩都能玩（scenes/poem.js）
+  poem: { host: 'gugu', track: 'study', icon: 'poem' },
 };
 export const MEAL_MIN = 25;   // 吃飯盤子時鐘幾分鐘走完
 export const LULLABY_MIN = 10;
@@ -79,6 +81,7 @@ export function chooseMode(stage, room, profile) {
   if (room === 'bedroom' && englishOpen()) kinds.push('english');
   if (room === 'school' && timesOpen(profile)) kinds.push('times');
   if (room === 'school' && zhuyinOpen(profile)) kinds.push('zhuyin');
+  if (room === 'school') kinds.push('poem');
   if (!kinds.length) return Promise.resolve({ mode: 'game' });
   const host = room === 'bathroom' ? nextCharacter() : ROOM_HOST[room];
   const ph = phase();
@@ -89,7 +92,7 @@ export function chooseMode(stage, room, profile) {
       <div class="tg-host"><div class="tg-host-in o-day">${hostSvg(host)}</div></div>
       <div class="tg-choices n${kinds.length + 1}">
         <button class="round-btn tg-choice game" data-mode="game">${tgIcon('game', 170)}</button>
-        ${kinds.map((k) => `<button class="round-btn tg-choice tog" data-kind="${k}">${tgIcon(MODES[k].icon, 150)}${k === 'times' || k === 'zhuyin' ? '' : `<span class="badge">${tgIcon('hands2', 74)}</span>`}</button>`).join('')}
+        ${kinds.map((k) => `<button class="round-btn tg-choice tog" data-kind="${k}">${tgIcon(MODES[k].icon, 150)}${k === 'times' || k === 'zhuyin' || k === 'poem' ? '' : `<span class="badge">${tgIcon('hands2', 74)}</span>`}</button>`).join('')}
       </div>
       <div class="hud"><button class="round-btn home">${ICON.home}</button></div>
     </div>`);
