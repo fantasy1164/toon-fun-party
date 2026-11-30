@@ -111,13 +111,15 @@ export function pickStamp(stage, id) {
 }
 
 // ---------- 蓋章（家長解鎖後，小孩自己蓋） ----------
-export function stampSession(stage, id, reasons) {
+// dates：補蓋（11/30）時是那幾天，一天一個章，小孩一個一個按；沒給就是今天的章
+export function stampSession(stage, id, reasons, { dates = null } = {}) {
   ensureInkFilter();
+  const days = dates?.length ? [...dates].sort() : [null];
+  const makeup = !!dates?.length;
   return new Promise((resolve) => {
     const host = pick(Object.keys(CHARACTERS));
     const p = state.profiles[id];
-    const { size, stamps, full } = cardInfo(id);
-    const nextIndex = full ? 0 : stamps.length;   // 上一張集滿了，這次會換新卡
+    const { size, full } = cardInfo(id);
     const slot = size > 10 ? 84 : size > 5 ? 128 : 150;
 
     const node = el(`
@@ -134,21 +136,33 @@ export function stampSession(stage, id, reasons) {
     const hostNode = $('.host', node);
     const say = (line, n = hostNode, who = host) => speak(who, line, { name: nameOf(id), who: id, node: n });
     const tool = $('.tool', node);
-    const target = $(`.slot[data-i="${nextIndex}"]`, node);
-    target.classList.add('next');
+    const party = $('.party', node);
+    let k = 0;          // 第幾個章
+    let anyFull = false;
+    let busy = true;
+    let target = null;
+    const ready = () => {
+      // 這張卡滿了（剛開派對）就換一張新的空卡
+      if (cardInfo(id).full) $('.card-wrap', node).innerHTML = cardHtmlEmpty(id, size, slot);
+      const i = cardInfo(id).full ? 0 : p.card.length;
+      target = $(`.slot[data-i="${i}"]`, node);
+      target.classList.add('next');
+      tool.classList.remove('flying', 'press', 'lift', 'hidden');
+      tool.style.transform = '';
+      busy = false;
+    };
 
-    let stamped = false;
     onTap(node, async () => {
-      if (stamped) return;
-      stamped = true;
+      if (busy) return;
+      busy = true;
       target.classList.remove('next');
 
       // 印章飛到格子上方，按下去
       const sr = stage.getBoundingClientRect();
-      const k = sr.width / 1200;
+      const sk = sr.width / 1200;
       const tr = target.getBoundingClientRect();
-      const tx = (tr.left - sr.left) / k + tr.width / k / 2;
-      const ty = (tr.top - sr.top) / k + tr.height / k / 2;
+      const tx = (tr.left - sr.left) / sk + tr.width / sk / 2;
+      const ty = (tr.top - sr.top) / sk + tr.height / sk / 2;
       tool.style.transform = `translate(${tx - 95}px, ${ty - 215}px)`;
       tool.classList.add('flying');
       sfx('whoosh');
@@ -156,7 +170,8 @@ export function stampSession(stage, id, reasons) {
       tool.classList.add('press');
       await wait(140);
       sfx('stamp');
-      const isFull = addStamp(id, reasons);
+      const isFull = makeup ? addStamp(id, reasons, days[k]) : addStamp(id, reasons);
+      anyFull ||= isFull;
       const e = p.card[p.card.length - 1];
       target.innerHTML = impressionSvg(e.s, e.c, slot * 0.82, e.rot, '#fffdf6');
       target.classList.add('done', 'fresh');
@@ -165,14 +180,19 @@ export function stampSession(stage, id, reasons) {
       await wait(220);
       tool.classList.remove('press');
       tool.classList.add('lift');
+      k += 1;
+      const more = k < days.length;
 
-      hostNode.classList.add('happy');
-      for (const r of reasons.slice(0, 3)) await say(`r_${r}`);
-      hostNode.classList.remove('happy');
+      // 理由只在第一個章說一次
+      if (k === 1) {
+        hostNode.classList.add('happy');
+        for (const r of reasons.slice(0, 3)) await say(`r_${r}`);
+        hostNode.classList.remove('happy');
+      }
 
       if (isFull) {
         // 集滿：大家一起開派對
-        $('.party', node).classList.remove('hidden');
+        party.classList.remove('hidden');
         hostNode.classList.add('hidden');
         tool.classList.add('hidden');
         sfx('fanfare');
@@ -180,18 +200,25 @@ export function stampSession(stage, id, reasons) {
         for (let i = 0; i < 4; i++) {
           setTimeout(() => burst(sr2.left + sr2.width * (0.2 + i * 0.2), sr2.top + sr2.height * 0.3, { n: 16, kind: 'star', spread: 220 }), i * 250);
         }
-        await say('card_full', $('.party', node), pick(['dudu', 'kiki']));
-      } else {
-        await say('stamp_next');
+        await say('card_full', party, pick(['dudu', 'kiki']));
+        if (more) { await wait(600); party.classList.add('hidden'); hostNode.classList.remove('hidden'); }
       }
+      if (more) {
+        await wait(300);
+        ready();
+        await say('stamp_more');
+        return;
+      }
+      if (!isFull) await say('stamp_next');
       await wait(1200);
       node.classList.add('fadeout');
       await wait(400);
       node.remove();
-      resolve(isFull);
+      resolve(anyFull);
     });
 
-    say('stamp_intro');
+    ready();
+    say(makeup ? (days.length > 1 ? 'stamp_makeup_n' : 'stamp_makeup') : 'stamp_intro');
   });
 }
 

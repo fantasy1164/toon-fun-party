@@ -1,6 +1,6 @@
 // 遊戲進度：存在這台裝置的 localStorage；有設定雲端同步時，由 sync.js 另外上傳到家長的 Google 雲端硬碟。
 import { DEFAULT_SETTINGS, CARD_SIZE } from '../config.js';
-import { dateKey } from './clock.js';
+import { dateKey, now } from './clock.js';
 
 const KEY = 'toon-fun-party';
 
@@ -252,8 +252,21 @@ export function setStamp(id, shape, color) {
 }
 
 export function stampedToday(id) {
-  const k = dateKey();
-  return state.profiles[id].log.some((e) => e.d === k);
+  return stampedOn(id, dateKey());
+}
+export function stampedOn(id, d) {
+  return state.profiles[id].log.some((e) => e.d === d);
+}
+// 補蓋：今天以前、最近 days 天裡還沒蓋過章的日子（新的在前）
+export const MAKEUP_DAYS = 14;
+export function missedDays(id, days = MAKEUP_DAYS) {
+  const out = [];
+  const t = now();
+  for (let i = 1; i <= days; i++) {
+    const d = dateKey(new Date(t.getFullYear(), t.getMonth(), t.getDate() - i));
+    if (!stampedOn(id, d)) out.push(d);
+  }
+  return out;
 }
 
 export function cardInfo(id) {
@@ -263,14 +276,15 @@ export function cardInfo(id) {
   return { size, stamps: p.card, full: p.card.length >= size };
 }
 
-// 蓋一個章。回傳這次是否剛好集滿。
-export function addStamp(id, reasons) {
+// 蓋一個章（date：補蓋時是那一天）。回傳這次是否剛好集滿。
+export function addStamp(id, reasons, date = dateKey()) {
   const p = state.profiles[id];
   const size = CARD_SIZE[id];
   if (p.card.length >= size) p.card = [];
-  const entry = { d: dateKey(), r: reasons, s: p.stamp?.shape, c: p.stamp?.color, rot: Math.round(Math.random() * 30 - 15) };
+  const entry = { d: date, r: reasons, s: p.stamp?.shape, c: p.stamp?.color, rot: Math.round(Math.random() * 30 - 15) };
   p.card.push(entry);
   p.log.push({ d: entry.d, r: reasons });
+  if (date !== dateKey()) { entry.mk = 1; p.log[p.log.length - 1].mk = 1; p.log.sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : 0)); }
   const full = p.card.length >= size;
   if (full) { p.owed += 1; p.cardsDone += 1; p.repick = true; p.partyDue = (p.partyDue || 0) + 1; }
   save();

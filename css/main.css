@@ -2296,3 +2296,7 @@ body.turn-xz .tg .tg-ok:not(.play) { right: 150px; background: #19b45a; }
 .cabinet.two .unit .stamp-card { padding: 8px 10px; }
 .cabinet.two .unit .stamp-card .card-grid { gap: 5px; }
 .cabinet.two .unit .owner { width: 84px; height: 84px; }
+/* 家長頁：補蓋前幾天的章（11/30） */
+.parent .stamp-row .mk { margin-top: 10px; border-top: 2px dashed #eadcc4; padding-top: 8px; }
+.parent .stamp-row .mk summary { cursor: pointer; font-size: 22px; color: #8a5a2b; font-weight: bold; padding: 6px 0; }
+.parent .chip.mk-day { padding: 6px 14px; font-size: 22px; }

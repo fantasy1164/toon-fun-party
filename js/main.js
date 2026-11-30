@@ -126,10 +126,10 @@ function parentGate() {
   hush();
   openParent(() => route(), {
     // 家長選好原因後，把畫面交給小孩自己蓋章
-    async onStamp(id, reasons) {
+    async onStamp(id, reasons, dates = null) {
       clearInterval(closedTimer);
       if (!state.profiles[id].stamp) await pickStamp(stage, id);
-      await stampSession(stage, id, reasons);
+      await stampSession(stage, id, reasons, { dates });
       route();
     },
   });

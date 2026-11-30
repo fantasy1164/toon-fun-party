@@ -1,7 +1,7 @@
 // 家長頁面：遊玩時間、今日領獎、時間設定、備份。這一頁給大人看，所以有文字。
 import { el } from '../core/dom.js';
 import { syncConfig, setSyncConfig, syncNow, syncStatus, onSyncStatus, configured, deviceName } from '../core/sync.js';
-import { state, save, endRest, restUntil, isResting, playMin, exportData, importData, stampedToday, cardInfo, redeem, restoreDaysAgo, clearAll, snapshotDays } from '../core/store.js';
+import { state, save, endRest, restUntil, isResting, playMin, exportData, importData, stampedToday, missedDays, MAKEUP_DAYS, cardInfo, redeem, restoreDaysAgo, clearAll, snapshotDays } from '../core/store.js';
 import { dateKey, testing } from '../core/clock.js';
 import { REASONS, reasonIcon, shapeSvg, ensureInkFilter } from '../art/stamps.js';
 import * as weather from '../core/weather.js';
@@ -28,8 +28,21 @@ function stampSection(id) {
   const month = dateKey().slice(0, 7);
   const monthCount = p.log.filter((e) => e.d.startsWith(month)).length;
   const done = stampedToday(id);
-  const chips = Object.entries(REASONS).map(([r, v]) =>
-    `<button class="chip" data-r="${r}" ${done ? 'disabled' : ''}>${reasonIcon(r, 44)}<span>${v.label}</span></button>`).join('');
+  const chipsOf = (off = false) => Object.entries(REASONS).map(([r, v]) =>
+    `<button class="chip" data-r="${r}" ${off ? 'disabled' : ''}>${reasonIcon(r, 44)}<span>${v.label}</span></button>`).join('');
+  const chips = chipsOf(done);
+  // 補蓋：最近兩週還沒蓋到的日子（11/30 John：太忙答應的章沒蓋到）
+  const missed = missedDays(id);
+  const WD = '日一二三四五六';
+  const dayLabel = (d) => { const [y, m, dd] = d.split('-').map(Number); return `${m}/${dd}（${WD[new Date(y, m - 1, dd).getDay()]}）`; };
+  const makeup = missed.length ? `
+      <details class="mk sbox">
+        <summary>補蓋前幾天的章（最近 ${MAKEUP_DAYS} 天有 ${missed.length} 天沒蓋）</summary>
+        <p class="note">選要補的日子（可以複選，一天一個章）和表現好的地方，再把 iPad 交給${NAMES[id]}一個一個蓋：</p>
+        <div class="chips">${missed.map((d) => `<button class="chip mk-day" data-d="${d}">${dayLabel(d)}</button>`).join('')}</div>
+        <div class="chips">${chipsOf()}</div>
+        <button data-act="makeup" data-id="${id}" disabled>開始補蓋</button>
+      </details>` : '';
   const mine = p.stamp ? shapeSvg(p.stamp.shape, p.stamp.color, 44) : '<span class="note">（還沒挑印章，蓋章前會先讓他挑）</span>';
   return `
     <div class="stamp-row" data-id="${id}">
@@ -37,10 +50,11 @@ function stampSection(id) {
         <span>這張卡 ${count} / ${size}</span><span>本月 ${monthCount} 個章</span>
         ${p.owed ? `<span class="owed">待發獎品 ${p.owed} 份 <button class="quiet" data-act="redeem" data-id="${id}">已發一份</button></span>` : ''}
       </div>
-      ${done ? '<p class="note">今天已經蓋過章了。</p>' : `
+      ${done ? '<p class="note">今天已經蓋過章了。</p>' : `<div class="sbox">
         <p class="note">今天表現好的地方（可以複選），選好後把 iPad 交給${NAMES[id]}自己蓋：</p>
         <div class="chips">${chips}</div>
-        <button data-act="stamp" data-id="${id}" disabled>開始蓋章</button>`}
+        <button data-act="stamp" data-id="${id}" disabled>開始蓋章</button></div>`}
+      ${makeup}
       ${p.stamp && !p.repick ? `<button class="quiet small" data-act="repick" data-id="${id}">下次讓他換印章</button>` : ''}
     </div>`;
 }
@@ -283,8 +297,9 @@ export function openParent(onClose, { onStamp } = {}) {
     const chip = e.target.closest?.('.chip');
     if (chip && !chip.disabled) {
       chip.classList.toggle('on');
-      const row = chip.closest('.stamp-row');
-      row.querySelector('[data-act="stamp"]').disabled = !row.querySelector('.chip.on');
+      const box = chip.closest('.sbox');
+      const go = box?.querySelector('[data-act="stamp"], [data-act="makeup"]');
+      if (go) go.disabled = !box.querySelector('.chip.on:not(.mk-day)') || (box.classList.contains('mk') && !box.querySelector('.mk-day.on'));
       return;
     }
     const act = e.target.dataset?.act;
@@ -293,12 +308,13 @@ export function openParent(onClose, { onStamp } = {}) {
     if (act && zhuyinClick(act, e, node)) return;
     if (act && poemClick(act, e, node)) return;
     if (act && testClick(act, e, node)) return;
-    if (act === 'stamp') {
-      const row = e.target.closest('.stamp-row');
-      const reasons = [...row.querySelectorAll('.chip.on')].map((c) => c.dataset.r);
-      if (!reasons.length) return;
+    if (act === 'stamp' || act === 'makeup') {
+      const box = e.target.closest('.sbox');
+      const reasons = [...box.querySelectorAll('.chip.on:not(.mk-day)')].map((c) => c.dataset.r);
+      const dates = act === 'makeup' ? [...box.querySelectorAll('.mk-day.on')].map((c) => c.dataset.d) : null;
+      if (!reasons.length || (dates && !dates.length)) return;
       node.remove();
-      onStamp?.(id, reasons);
+      onStamp?.(id, reasons, dates);
       return;
     }
     if (act === 'redeem') {
