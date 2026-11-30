@@ -12,11 +12,25 @@ function blankProfile() {
   return { collection: {}, claims: {}, playMs: {}, stamp: null, card: [], log: [], owed: 0, cardsDone: 0, repick: false, shelf: [], friends: {}, habits: {}, partyDue: 0, starSeen: {} };
 }
 
+// 11/30 John：遊玩時間分開。used：妍卉、向澤、一起玩各自這一輪玩了多久；rest：兩個小孩各自休息到幾點
+function blankSession() {
+  return { used: { yh: 0, xz: 0, both: 0 }, rest: { yh: 0, xz: 0 } };
+}
+// 舊的存檔（11/30 以前）：一個 usedMs、一個 restUntil → 兩個小孩都在休息
+function normSession(x = {}) {
+  const b = blankSession();
+  if (typeof x.usedMs === 'number' || typeof x.restUntil === 'number') {
+    const r = x.restUntil || 0;
+    return { used: b.used, rest: { yh: r, xz: r } };
+  }
+  return { used: { ...b.used, ...(x.used || {}) }, rest: { ...b.rest, ...(x.rest || {}) } };
+}
+
 function blank() {
   return {
     v: 1,
     profiles: { yh: blankProfile(), xz: blankProfile() },
-    session: { usedMs: 0, restUntil: 0 },
+    session: blankSession(),
     settings: { ...DEFAULT_SETTINGS },
   };
 }
@@ -31,7 +45,7 @@ function normalize(s) {
       yh: { ...blankProfile(), ...(s.profiles?.yh || {}) },
       xz: { ...blankProfile(), ...(s.profiles?.xz || {}) },
     },
-    session: { ...b.session, ...(s.session || {}) },
+    session: normSession(s.session),
     settings: { ...b.settings, ...(s.settings || {}) },
   };
 }
@@ -153,7 +167,7 @@ export function restoreDaysAgo(n) {
   const k = keys.filter((x) => x <= target).pop() || keys[0];
   const s = JSON.parse(snaps[k]);
   s.settings = state.settings;
-  s.session = { usedMs: 0, restUntil: 0 };
+  s.session = blankSession();
   const json = JSON.stringify(s);
   frozen = true;
   localStorage.setItem(KEY, json);
@@ -179,7 +193,34 @@ export function addPlayTime(memberIds, ms) {
     const p = state.profiles[id];
     p.playMs[k] = (p.playMs[k] || 0) + ms;
   }
-  state.session.usedMs += ms;
+  const pid = memberIds.length > 1 ? 'both' : memberIds[0];
+  state.session.used[pid] = (state.session.used[pid] || 0) + ms;
+}
+
+// ---------- 遊玩時間與休息（11/30 分開算） ----------
+const DEFAULT_PLAY = { yh: 15, xz: 7, both: 7 };
+// 這個玩家（yh、xz、both）一次可以玩幾分鐘
+export function playMin(pid) {
+  const v = state.settings.playMin?.[pid];
+  return Number.isFinite(v) && v > 0 ? v : DEFAULT_PLAY[pid];
+}
+export const usedMs = (pid) => state.session.used[pid] || 0;
+export const restUntil = (id) => state.session.rest[id] || 0;
+export const isResting = (id) => restUntil(id) > Date.now();
+// 這個玩家能不能開始玩（一起玩要兩個人都沒在休息）
+export const canPlay = (pid) => (pid === 'both' ? ['yh', 'xz'] : [pid]).every((id) => !isResting(id));
+// 下班去休息：玩的人休息，這一輪的時間歸零（一起玩的時間也歸零）
+export function startRest(memberIds) {
+  const t = Date.now() + state.settings.restMin * 60000;
+  for (const id of memberIds) {
+    state.session.rest[id] = t;
+    state.session.used[id] = 0;
+  }
+  state.session.used.both = 0;
+}
+// 立刻結束休息（家長頁、測試）
+export function endRest() {
+  state.session = blankSession();
 }
 
 export function hasClaimed(id, claimKey) {

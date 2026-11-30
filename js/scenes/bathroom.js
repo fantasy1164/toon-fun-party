@@ -5,7 +5,7 @@ import { sfx, playMusic, waterOn, waterOff, rainOn, rainOff } from '../core/audi
 import * as weather from '../core/weather.js';
 import { speak, hush } from '../core/voice.js';
 import { phase, hour, currentSlot } from '../core/clock.js';
-import { state, save, hasClaimed, claim, addItem, recordHabit } from '../core/store.js';
+import { state, save, hasClaimed, claim, addItem, recordHabit, startRest } from '../core/store.js';
 import { mainView, mouthView, handsView, togetherView, ZONES, BRUSH_CURSOR, TOOTH_COUNT } from '../art/bathroom.js';
 import { avatarSvg } from '../art/characters.js';
 import { itemSvg, nextItem } from '../art/items.js';
@@ -663,8 +663,7 @@ export function mountBathroom(stage, { profile, onExit, charId: chosen, together
     root.classList.add('lights-out');
     await wait(1600);
     if (!alive) return;
-    state.session.restUntil = Date.now() + state.settings.restMin * 60000;
-    state.session.usedMs = 0;
+    startRest(profile.members);
     save();
     destroy();
     onExit('rest');

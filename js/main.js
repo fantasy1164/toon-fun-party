@@ -1,6 +1,6 @@
 // 進入點：畫面縮放、開場、選人、進場景、角色下班與睡覺時間。
 import { STAGE_W, STAGE_H, PROFILES } from './config.js';
-import { state, save, addPlayTime } from './core/store.js';
+import { state, save, addPlayTime, playMin, usedMs, canPlay, isResting } from './core/store.js';
 import { isAsleep, testSettings } from './core/clock.js';
 import { unlock, sfx, setMusicVolume } from './core/audio.js';
 import { loadVoiceManifest, hush, primeTts, speak, isSpeaking, quietFor } from './core/voice.js';
@@ -55,7 +55,9 @@ const stage = document.getElementById('stage');
 const params = new URLSearchParams(location.search);
 // 測試用：?session=1 把每次遊玩時間改成 1 分鐘
 const sessionOverride = params.has('session') ? parseFloat(params.get('session')) : null;
-const sessionMs = () => (testSettings().nolimit ? Infinity : (sessionOverride ?? state.settings.sessionMin) * 60000);
+// 11/30：妍卉、向澤、一起玩各自幾分鐘
+const sessionMs = () => (testSettings().nolimit ? Infinity : (sessionOverride ?? playMin(profile?.id || 'yh')) * 60000);
+const used = () => usedMs(profile?.id || 'yh');
 
 // ---------- 畫面縮放 ----------
 function fit() {
@@ -106,7 +108,8 @@ let closedTimer = null;
 
 function closedReason() {
   if (isAsleep(state.settings)) return 'bedtime';
-  if (state.session.restUntil > Date.now()) return 'rest';
+  // 11/30：休息各自算。正在玩的人在休息→結束；還沒選人時，兩個人都在休息才顯示休息畫面
+  if (profile ? !canPlay(profile.id) : (isResting('yh') && isResting('xz'))) return 'rest';
   return null;
 }
 
@@ -214,7 +217,7 @@ const SEA_MOUNT = Object.fromEntries(['tw', 'coral', 'world', 'plaza'].map((h) =
 const MOUNT = { ...ZOO_MOUNT, ...SEA_MOUNT, tram: (stage2, opts) => mountZoo(stage2, { ...opts, tour: true }), snack: mountSnack, gift: mountGift, door: mountDoor, kitchen: mountKitchen, bedroom: mountBedroom, car: mountCar, school: mountSchool, farm: mountFarm, park: mountPark, party: mountParty, newyear: mountNewYear, theater: mountHall, clinic: mountClinic, market: mountMarket, amuse: mountAmuse, fire: mountFire, dental: mountDental, library: mountLibrary, trail: mountHike, stairs: mountStairs };
 
 function startScene(make) {
-  if (state.session.usedMs === 0) warned = false;
+  if (used() === 0) warned = false;
   scene = make();
   // 一起玩：每個場景都放兩個頭像、輪流（誰先開始每次換）
   turnsScene(stage.querySelector('.screen'));
@@ -334,10 +337,10 @@ function updateClock() {
   const total = sessionMs();
   const n = playClock();
   if (!Number.isFinite(total) || scene.noClock) { n.classList.add('hidden'); return; }
-  const left = Math.max(0, 1 - state.session.usedMs / total);
+  const left = Math.max(0, 1 - used() / total);
   n.classList.remove('hidden');
   n.querySelector('.pie').setAttribute('stroke-dasharray', `${(C_SMALL * left).toFixed(1)} ${C_SMALL.toFixed(1)}`);
-  const leftMs = total - state.session.usedMs;
+  const leftMs = total - used();
   n.classList.toggle('soon', leftMs <= 120000);
   // 剩 2 分鐘：等角色說完話，再提醒一次
   if (!warned && leftMs <= 120000 && leftMs > 0 && !isSpeaking() && quietFor() > 800 && scene.hostChar) {
@@ -381,10 +384,10 @@ setInterval(() => {
   // 一起做是在真實生活裡做事：不算遊玩時間、不提示、也不會被下班打斷
   if (scene.noClock) { updateClock(); return; }
   addPlayTime(profile.members, 1000);
-  if (state.session.usedMs % 10000 === 0) save();
+  if (used() % 10000 === 0) save();
   updateClock();
   hintTick();
-  if (state.session.usedMs >= sessionMs() || isAsleep(state.settings)) scene.requestEnd();
+  if (used() >= sessionMs() || isAsleep(state.settings)) scene.requestEnd();
 }, 1000);
 document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
 window.addEventListener('pagehide', save);

@@ -1,5 +1,5 @@
 // 家長頁「測試」分頁（11/22 John：日期時間設定不好操作 → 改成大按鈕加減、常用時段、情境快捷；時間預設會往前走）
-import { state, save } from '../core/store.js';
+import { state, save, endRest } from '../core/store.js';
 import { now, dateKey, testSettings, TEST_KEY, testing } from '../core/clock.js';
 import { cnyDate, birthday } from '../core/festival.js';
 import { drillDay } from './quake.js';
@@ -38,7 +38,7 @@ function initDraft() {
 function apply(t) {
   const out = { ...t, setAt: Date.now() };
   for (const k of Object.keys(out)) if (out[k] === null || out[k] === '' || out[k] === false) delete out[k];
-  if (out.nolimit) { state.session.usedMs = 0; state.session.restUntil = 0; save(); }
+  if (out.nolimit) { endRest(); save(); }
   localStorage.setItem(TEST_KEY, JSON.stringify(out));
   location.reload();
 }

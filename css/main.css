@@ -1353,6 +1353,10 @@ body.turn-xz .tg .tg-ok:not(.play) { right: 150px; background: #19b45a; }
 .opening.avs-on .who { opacity: 1; pointer-events: auto; animation: whoIn .6s cubic-bezier(.34, 1.56, .64, 1) both, bob 1.4s ease-in-out .6s infinite alternate; }
 .opening.avs-on .who[data-id="both"] { animation-delay: .15s, .75s; }
 .opening.avs-on .who[data-id="xz"] { animation-delay: .3s, .9s; }
+.opening .who.resting > svg:first-child { filter: grayscale(.85) brightness(.85); }
+.opening .who .rest-tag { position: absolute; inset: 0; pointer-events: none; }
+.opening .who .rest-tag > svg:first-child { position: absolute; left: 50%; bottom: 8px; width: 76px; height: 76px; margin-left: -38px; }
+.opening .who .rest-tag .moon { position: absolute; right: 22px; top: 18px; width: 58px; height: 58px; }
 .opening.avs-on .who.chosen { animation: pulse .25s ease-in-out 4 alternate; border-color: #ffd34d; }
 @keyframes whoIn { from { opacity: 0; transform: translateY(160px) scale(.4); } to { opacity: 1; transform: none; } }
 .opening .op-rain { position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0; transition: opacity 1s; }
@@ -1553,6 +1557,13 @@ body.turn-xz .tg .tg-ok:not(.play) { right: 150px; background: #19b45a; }
 .transit .bt-bus svg { width: 100%; height: 100%; }
 .transit .bt-bus.glow svg { filter: drop-shadow(0 0 14px var(--glow, #ffd000)) drop-shadow(0 0 6px var(--glow, #ffd000)); }
 .transit.inside .bt-bus { display: none; }
+/* 11/30 公車加強：兩台一起進站、點奇奇再聽一次 */
+.transit .bt-bus.away { display: none; }
+.transit.two-bus .bt-bus { width: 540px; height: 232px; top: 410px; }
+.transit .p-char.ask { pointer-events: auto; }
+.transit .p-char.ask::after { content: ''; position: absolute; right: -10px; top: -30px; width: 64px; height: 64px; border-radius: 50%;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M30 62Q22 30 50 22Q78 22 76 48Q74 62 62 68Q56 72 56 82Q54 92 44 90' fill='none' stroke='%23e5734f' stroke-width='9' stroke-linecap='round'/%3E%3Cpath d='M44 54Q44 40 54 40' fill='none' stroke='%23e5734f' stroke-width='8' stroke-linecap='round'/%3E%3C/svg%3E") center/70% no-repeat;
+  box-shadow: 0 4px 0 rgba(0,0,0,.15); animation: bob 1.2s ease-in-out infinite alternate; }
 .transit .bt-gp { position: absolute; left: 1250px; top: 480px; width: 200px; height: 260px; z-index: 3; opacity: 0; transition: left 1.2s ease, opacity .3s; pointer-events: none; }
 .transit.inside .bt-gp.in { opacity: 1; left: 880px; }
 .transit.inside .bt-gp.sit { left: 480px; top: 420px; }

@@ -5,7 +5,7 @@ import { el, $, $$, wait, pick, burst, centerOf, onTap } from '../core/dom.js';
 import { sfx, playMusic, stopMusic, musicLevel } from '../core/audio.js';
 import { speak, hush, isSpeaking, quietFor } from '../core/voice.js';
 import { phase, hour, currentSlot } from '../core/clock.js';
-import { state, save, hasClaimed, claim, addItem, recordHabit } from '../core/store.js';
+import { state, save, hasClaimed, claim, addItem, recordHabit, startRest } from '../core/store.js';
 import * as weather from '../core/weather.js';
 import { characterSvg, avatarSvg } from '../art/characters.js';
 import { mianSvg } from '../art/bedroom.js';
@@ -413,8 +413,7 @@ export function mountTogether(stage, { profile, onExit, kind, host: hostHint }) 
     stopMusic();
     root.classList.add('lights-out');
     await pause(1600);
-    state.session.restUntil = Date.now() + state.settings.restMin * 60000;
-    state.session.usedMs = 0;
+    startRest(profile.members);
     save();
     destroy();
     onExit('rest');

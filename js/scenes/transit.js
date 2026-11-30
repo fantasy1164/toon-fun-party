@@ -6,7 +6,7 @@ import { sfx, playMusic } from '../core/audio.js';
 import { speak } from '../core/voice.js';
 import { phase } from '../core/clock.js';
 import * as weather from '../core/weather.js';
-import { busStreet, busSvg, busInside, BUS_SCENERY, BELL, CARD_READER, STRAP, GRANDPA, BUNNY, TR, platformBack, TRAIN_SIDE, trainInside, trainScenery, seatSvg, ticketSvg, GATE } from '../art/transit.js';
+import { busStreet, busSvg, BUS_COLORS, busInside, BUS_SCENERY, BELL, CARD_READER, STRAP, GRANDPA, BUNNY, TR, platformBack, TRAIN_SIDE, trainInside, trainScenery, seatSvg, ticketSvg, GATE } from '../art/transit.js';
 import { makeScene, charDiv } from './party.js';
 import { pickCard, tapOne, hardNow, giveReward, moveTo, kidNode, shuffle } from './kit.js';
 import { passTurn, inTurnOrder } from '../core/turns.js';
@@ -19,7 +19,11 @@ const STOP_ICON = {
   market: '<path d="M14 24H26L36 66H78L86 36H30" fill="none" stroke="#3a7bd5" stroke-width="7" stroke-linejoin="round"/><circle cx="42" cy="80" r="7" fill="#3a7bd5"/><circle cx="72" cy="80" r="7" fill="#3a7bd5"/>',
   fire: '<path d="M50 10Q78 40 70 66Q64 88 50 88Q36 88 30 66Q22 40 50 10Z" fill="#ff6b3d"/><path d="M50 40Q64 56 58 72Q54 80 50 80Q44 80 42 72Q38 56 50 40Z" fill="#ffd34d"/>',
   clinic: '<rect x="38" y="14" width="24" height="72" rx="4" fill="#3fbf7f"/><rect x="14" y="38" width="72" height="24" rx="4" fill="#3fbf7f"/>',
+  police: '<path d="M50 8L84 20V48Q84 76 50 92Q16 76 16 48V20Z" fill="#2b4c9b"/><path d="M50 26l6 13h14l-11 9l4 14l-13 -8l-13 8l4 -14l-11 -9h14z" fill="#ffd34d"/>',
 };
+const DESTS = Object.keys(STOP_ICON);
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pickOne = (a) => a[Math.floor(Math.random() * a.length)];
 const icon = (k) => `<svg viewBox="0 0 100 100" width="44" height="44">${STOP_ICON[k] || STOP_ICON.park}</svg>`;
 
 function common(ctl, profile, kids) {
@@ -46,7 +50,7 @@ export function mountBus(stage, { profile, onExit, dest = 'theater', trip = fals
   const inner = `
     <div class="bt-inside"><div class="bt-view"><div class="bt-strip">${BUS_SCENERY}${BUS_SCENERY}</div></div>${busInside()}<div class="bt-disp"></div></div>
     <div class="bt-goal"><svg viewBox="0 0 100 100" width="90" height="90">${STOP_ICON[dest] || STOP_ICON.park}</svg></div>
-    <div class="bt-bus"></div>
+    <div class="bt-bus"></div><div class="bt-bus b2"></div>
     <div class="bt-gp">${GRANDPA}</div>
     <div class="kt-things"></div>
     ${charDiv('kiki', 470, 640, 0.52)}
@@ -59,49 +63,142 @@ export function mountBus(stage, { profile, onExit, dest = 'theater', trip = fals
   const busEl = $('.bt-bus', root);
   const goal = $('.bt-goal', root);
 
-  async function busIn(num, stopX = 300) {
-    busEl.innerHTML = busSvg(num);
-    busEl.style.transition = 'none';
-    busEl.style.left = '1300px';
-    busEl.classList.remove('glow');
+  const bus2 = $('.bt-bus.b2', root);
+  const els = [busEl, bus2];
+  // 公車進站：一台停在站牌前；兩台一起來時並排（縮小一點）
+  async function busIn(group) {
+    root.classList.toggle('two-bus', group.length > 1);
+    group.forEach((b, i) => {
+      const e = els[i];
+      e.innerHTML = busSvg(b.num, b.color, STOP_ICON[b.dest]);
+      e.style.transition = 'none';
+      e.style.left = '1300px';
+      e.classList.remove('glow', 'away');
+    });
+    els.slice(group.length).forEach((e) => e.classList.add('away'));
     await pause(30);
     sfx('horn');
-    busEl.style.transition = 'left 1.4s cubic-bezier(.2,.7,.3,1)';
-    busEl.style.left = `${stopX}px`;
-    await pause(1450);
+    group.forEach((b, i) => {
+      const e = els[i];
+      e.style.transition = `left ${1.4 + i * 0.25}s cubic-bezier(.2,.7,.3,1)`;
+      e.style.left = `${group.length > 1 ? 40 + i * 580 : 300}px`;
+    });
+    await pause(1450 + (group.length - 1) * 250);
   }
   async function busOut() {
-    busEl.style.transition = 'left 1.3s ease-in';
-    busEl.style.left = '-760px';
+    for (const e of els) { e.style.transition = 'left 1.3s ease-in'; e.style.left = '-760px'; }
     await pause(1300);
   }
 
+  // 11/30 加強：每次坐的公車不一樣。奇奇只用說的（畫面不提示），小孩要聽、要記、要判斷
+  //   3 歲：顏色＋一位數號碼（干擾：同顏色不同號、同號不同顏色）
+  //   6 歲：兩位數號碼（干擾：12 和 21、差一號）或只說要去哪裡（看車頭的圖）；有時兩台一起進站
+  function planBuses(hard) {
+    const COLORS = Object.keys(BUS_COLORS);
+    const others = (x) => DESTS.filter((d) => d !== x);
+    if (!hard) {
+      const t = { num: rnd(1, 9), color: pickOne(COLORS), dest: pickOne(DESTS), line: '' };
+      t.line = `bus_tc_${t.color}_${t.num}`;
+      const n2 = pickOne([1, 2, 3, 4, 5, 6, 7, 8, 9].filter((n) => n !== t.num));
+      const c2 = pickOne(COLORS.filter((c) => c !== t.color));
+      const ds = shuffle([
+        { num: n2, color: t.color },
+        { num: t.num, color: c2 },
+        { num: pickOne([1, 2, 3, 4, 5, 6, 7, 8, 9].filter((n) => n !== t.num && n !== n2)), color: pickOne(COLORS.filter((c) => c !== t.color)) },
+      ]).map((d) => ({ ...d, dest: pickOne(DESTS) }));
+      return { mode: 'numc', t, groups: placeTarget(ds.map((d) => [d]), t, false) };
+    }
+    const mode = Math.random() < 0.35 ? 'dest' : 'num';
+    if (mode === 'dest') {
+      const t = { num: rnd(10, 39), color: pickOne(COLORS), dest: pickOne(DESTS.filter((d) => d !== dest)) };
+      t.line = `bus_td_${t.dest}`;
+      const ds = shuffle(others(t.dest)).slice(0, 4).map((d, i) => ({ num: rnd(10, 39), color: i === 0 ? t.color : pickOne(COLORS), dest: d }));
+      return { mode, t, groups: placeTarget(pairUp(ds), t, true) };
+    }
+    const t = { num: rnd(10, 39), color: pickOne(COLORS), dest: pickOne(DESTS) };
+    t.line = `bus_tn_${t.num}`;
+    const near = new Set();
+    const sw = (t.num % 10) * 10 + Math.floor(t.num / 10);
+    if (sw !== t.num && sw >= 10 && sw <= 39) near.add(sw);
+    [t.num + 1, t.num - 1, t.num + 2, t.num + 10, t.num - 10].forEach((n) => { if (n >= 10 && n <= 39) near.add(n); });
+    const ds = shuffle([...near]).slice(0, 4).map((n) => ({ num: n, color: pickOne(COLORS), dest: pickOne(DESTS) }));
+    return { mode, t, groups: placeTarget(pairUp(ds), t, true) };
+  }
+  // 6 歲：其中一次兩台一起進站
+  function pairUp(ds) {
+    const g = ds.map((d) => [d]);
+    if (g.length >= 3) { const i = rnd(1, g.length - 2); g.splice(i, 2, [g[i][0], g[i + 1][0]]); }
+    return g;
+  }
+  // 要坐的那台不會第一台就來（要先看過幾台別的）；6 歲有一半機會跟別台一起進站
+  function placeTarget(groups, t, hard) {
+    const at = rnd(1, groups.length - 1);
+    const pair = groups.findIndex((g) => g.length === 1);
+    if (hard && Math.random() < 0.5 && pair >= 1) { groups[pair] = shuffle([groups[pair][0], t]); return groups; }
+    groups.splice(at, 0, [t]);
+    return groups;
+  }
+
   async function waitBus() {
+    const hard = hardNow(profile);
+    const plan = planBuses(hard);
+    const { t } = plan;
+    const kiki = who('kiki');
     await say('kiki', 'bus_line');
-    await say('kiki', 'bus_num');
-    goal.classList.add('show');
-    const order = shuffle([3, 8]);
-    order.splice(Math.floor(Math.random() * 3), 0, 5);
-    for (const num of order) {
-      await busIn(num);
+    await say('kiki', 'bus_listen');
+    await say('kiki', t.line);
+    await say('kiki', 'bus_wave');
+    // 忘記了可以點奇奇再聽一次
+    let talking = false;
+    const again = () => { if (talking) return; talking = true; sfx('pop'); say('kiki', t.line).catch(() => {}).finally(() => { talking = false; }); };
+    onTap(kiki, again);
+    kiki.classList.add('ask');
+    ctl.cleanups.push(() => kiki.classList.remove('ask'));
+    await call();
+    let hint = false;    // 3 歲選錯或錯過一次：之後要坐的那台發亮
+    const queue = [...plan.groups];
+    while (queue.length) {
+      const group = queue.shift();
+      await busIn(group);
       guard();
-      if (num === 5) {
-        if (!hardNow(profile)) busEl.classList.add('glow');
-        await call();
-        await new Promise((resolve) => { busEl.onpointerdown = (e) => { e.preventDefault(); busEl.onpointerdown = null; resolve(); }; ctl.cleanups.push(() => resolve()); });
-        guard();
+      const ti = group.indexOf(t);
+      window.__bus = { ti, n: group.length, line: t.line, mode: plan.mode, seq: (window.__bus?.seq || 0) + 1 };   // 測試用
+      if (ti >= 0 && hint) els[ti].classList.add('glow');
+      // 等小孩點（招手）：點對的就上車，點錯說哪裡不一樣，再聽一次
+      const tapped = await new Promise((resolve) => {
+        const timer = setTimeout(() => resolve(-1), hard ? 4200 : 5200);
+        group.forEach((_, i) => { els[i].onpointerdown = (e) => { e.preventDefault(); clearTimeout(timer); resolve(i); }; });
+        ctl.cleanups.push(() => { clearTimeout(timer); resolve(-2); });
+      });
+      els.forEach((e) => { e.onpointerdown = null; });
+      guard();
+      if (tapped >= 0 && group[tapped] === t) {
         passTurn();
-        busEl.classList.remove('glow');
+        els.forEach((e) => e.classList.remove('glow'));
+        if (group.length > 1) { els[1 - tapped].style.transition = 'left 1.2s ease-in'; els[1 - tapped].style.left = '-760px'; }
         sfx('fanfare');
-        await say('kiki', 'bus_num_ok');
+        await say('kiki', 'bus_ok');
+        root.classList.remove('two-bus');
+        if (tapped === 1) { busEl.innerHTML = bus2.innerHTML; busEl.style.transition = 'none'; busEl.style.left = '300px'; bus2.classList.add('away'); }
         return;
       }
-      let wrong = false;
-      busEl.onpointerdown = () => { wrong = true; };
-      await pause(2200);
-      busEl.onpointerdown = null;
-      if (wrong) { sfx('wrong'); await say('kiki', 'bus_not'); }
-      await busOut();
+      if (tapped >= 0) {
+        sfx('wrong');
+        const w = group[tapped];
+        const why = plan.mode === 'dest' ? 'bus_not_dest' : plan.mode === 'numc' && w.color !== t.color ? 'bus_not_color' : 'bus_not_num';
+        await say('kiki', why);
+        if (!hard) hint = true;
+        await busOut();
+        await say('kiki', t.line);
+      } else {
+        await busOut();
+      }
+      // 要坐的公車開走了：再等下一班
+      if (ti >= 0 && tapped !== ti) {
+        await say('kiki', 'bus_miss');
+        if (!hard) hint = true;
+        queue.push([t]);
+      }
     }
   }
 
@@ -147,36 +244,52 @@ export function mountBus(stage, { profile, onExit, dest = 'theater', trip = fals
     await say('kiki', 'bus_gp_thanks');
   }
 
+  // 11/30 加強：聽廣播下車。站數、站名每次不一樣；6 歲有時改成「坐幾站」，要自己數
   async function bell() {
     const disp = $('.bt-disp', root);
-    const others = shuffle(Object.keys(STOP_ICON).filter((k) => k !== dest)).slice(0, 2);
+    const hard = hardNow(profile);
+    const n = hard ? rnd(2, 4) : rnd(1, 3);
+    const others = shuffle(DESTS.filter((k) => k !== dest)).slice(0, n);
+    const count = hard && Math.random() < 0.5;
     const b = thing('bt-bell', BELL, [1020, 420]);
-    await say('pupu', 'bus_bell');
+    if (!hard) goal.classList.add('show');
+    await say('pupu', count ? `bus_cnt_${n + 1}` : `bus_where_${dest}`);
     await call();
     let at = null;
     let early = false;
     const pressed = new Promise((resolve) => {
       onTap(b, () => {
         if (at === dest) { resolve(); return; }
-        if (!early) { early = true; sfx('wrong'); say('pupu', 'bus_bell_early').catch(() => {}).finally(() => { early = false; }); }
+        if (!early) { early = true; sfx('wrong'); say('pupu', 'bus_bell_early2').catch(() => {}).finally(() => { early = false; }); }
       });
       ctl.cleanups.push(() => resolve());
     });
     for (const k of [...others, dest]) {
+      at = null;
+      disp.innerHTML = '';
+      await Promise.race([pause(1500), pressed]);
+      guard();
       at = k;
+      window.__busAt = { at: k, dest };   // 測試用
       disp.innerHTML = icon(k);
       sfx('ding');
-      if (k === dest) {
-        if (!hardNow(profile)) b.classList.add('glow');
-        break;
-      }
-      await Promise.race([pause(2600), pressed]);
+      await say('pupu', `bus_next_${k}`);
+      if (k === dest) break;
+      await Promise.race([pause(1800), pressed]);
       guard();
     }
+    // 到了：3 歲等一下就發亮，6 歲久一點再提醒
+    const hintT = setTimeout(() => {
+      b.classList.add('glow');
+      if (hard) say('pupu', 'bus_bell_hint').catch(() => {});
+    }, hard ? 6000 : 2500);
+    ctl.cleanups.push(() => clearTimeout(hintT));
     await pressed;
+    clearTimeout(hintT);
     guard();
     passTurn();
     b.classList.remove('glow');
+    goal.classList.remove('show');
     sfx('ding');
     root.classList.remove('moving');
     await say('pupu', 'bus_stop');

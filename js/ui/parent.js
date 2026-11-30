@@ -1,7 +1,7 @@
 // 家長頁面：遊玩時間、今日領獎、時間設定、備份。這一頁給大人看，所以有文字。
 import { el } from '../core/dom.js';
 import { syncConfig, setSyncConfig, syncNow, syncStatus, onSyncStatus, configured, deviceName } from '../core/sync.js';
-import { state, save, exportData, importData, stampedToday, cardInfo, redeem, restoreDaysAgo, clearAll, snapshotDays } from '../core/store.js';
+import { state, save, endRest, restUntil, isResting, playMin, exportData, importData, stampedToday, cardInfo, redeem, restoreDaysAgo, clearAll, snapshotDays } from '../core/store.js';
 import { dateKey, testing } from '../core/clock.js';
 import { REASONS, reasonIcon, shapeSvg, ensureInkFilter } from '../art/stamps.js';
 import * as weather from '../core/weather.js';
@@ -115,7 +115,6 @@ export function openParent(onClose, { onStamp } = {}) {
     return `<tr><th>${NAMES[id]}</th><td>${min} 分鐘</td><td>${claims}</td><td>${items} 件</td></tr>`;
   }).join('');
   const s = state.settings;
-  const resting = state.session.restUntil > Date.now();
   // 分頁（11/19 John 選左側分頁）：照使用頻率排，下次打開停在上次的分頁
   const owed = ['yh', 'xz'].filter((id) => !stampedToday(id)).length;
   const enN = (s.english?.xz?.length || 0) + (s.english?.yh?.length || 0);
@@ -156,11 +155,14 @@ export function openParent(onClose, { onStamp } = {}) {
 
       ${pane('time', `
       <h2>時間設定</h2>
-      <label>每次可玩 <input type="number" data-k="sessionMin" min="1" max="60" value="${s.sessionMin}"> 分鐘</label>
+      <p class="note">每個人一次可玩幾分鐘（11/30 起分開算；向澤專注時間比較短）。時間到角色下班，玩的人去休息，休息各自算：向澤在休息時，妍卉還可以自己玩。</p>
+      <label>妍卉 <input type="number" data-pm="yh" min="1" max="60" value="${playMin('yh')}"> 分鐘</label>
+      <label>向澤 <input type="number" data-pm="xz" min="1" max="60" value="${playMin('xz')}"> 分鐘</label>
+      <label>一起玩 <input type="number" data-pm="both" min="1" max="60" value="${playMin('both')}"> 分鐘</label><br>
       <label>下班後休息 <input type="number" data-k="restMin" min="0" max="600" value="${s.restMin}"> 分鐘</label><br>
       <label>幾點睡覺 <input type="number" data-k="bedtime" min="17" max="24" value="${s.bedtime}"> 點</label>
       <label>幾點起床 <input type="number" data-k="wake" min="4" max="10" value="${s.wake}"> 點</label>
-      <p class="note">${resting ? `角色正在休息，到 ${new Date(state.session.restUntil).toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' })} 為止。` : '角色目前沒有在休息。'}</p>
+      <p class="note">${['yh', 'xz'].map((id) => `${NAMES[id]}：${isResting(id) ? `休息到 ${new Date(restUntil(id)).toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' })}` : '沒有在休息'}`).join('　')}</p>
       <button data-act="wake" class="quiet">立刻結束休息</button>`)}
 
       ${pane('fest', `
@@ -246,6 +248,13 @@ export function openParent(onClose, { onStamp } = {}) {
     }
     if ('tilt' in (e.target.dataset || {})) {
       state.settings.tilt = e.target.checked;
+      save();
+      return;
+    }
+    if (e.target.dataset?.pm) {
+      const v = Math.max(1, Math.min(60, parseInt(e.target.value, 10) || 0));
+      state.settings.playMin = { ...(state.settings.playMin || {}), [e.target.dataset.pm]: v };
+      e.target.value = v;
       save();
       return;
     }
@@ -387,7 +396,7 @@ export function openParent(onClose, { onStamp } = {}) {
       return;
     }
     if (act === 'wake') {
-      state.session.restUntil = 0; state.session.usedMs = 0; save();
+      endRest(); save();
       e.target.textContent = '已結束休息';
     } else if (act === 'export') {
       ta.value = exportData(); ta.select(); msg.textContent = '已產生，請全選複製。';

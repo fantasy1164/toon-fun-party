@@ -6,7 +6,7 @@ import { el, $, $$, wait, burst, centerOf, onTap } from '../core/dom.js';
 import { sfx, playMusic, stopMusic, playTune, BIRTHDAY_SONG } from '../core/audio.js';
 import { speak, hush } from '../core/voice.js';
 import { phase, dateKey } from '../core/clock.js';
-import { state, save, hasClaimed, claim, addItem } from '../core/store.js';
+import { state, save, hasClaimed, claim, addItem, startRest } from '../core/store.js';
 import * as fest from '../core/festival.js';
 import { micReady, listenBlow } from '../core/mic.js';
 import {
@@ -146,8 +146,7 @@ export function makeScene(stage, profile, onExit, inner, hostId, { cls = '', bac
     root.classList.add('lights-out');
     await wait(1600);
     if (!ctl.alive) return;
-    state.session.restUntil = Date.now() + state.settings.restMin * 60000;
-    state.session.usedMs = 0;
+    startRest(profile.members);
     save();
     ctl.destroy();
     onExit('rest');

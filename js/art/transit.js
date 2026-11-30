@@ -20,11 +20,23 @@ export function busStreet(ph, wx) {
     <g fill="#fff" opacity=".9">${[0, 1, 2, 3, 4, 5].map((i) => `<rect x="${980 + i * 30}" y="505" width="18" height="140"/>`).join('')}</g>
   </svg>`;
 }
-export function busSvg(num) {
-  return `<svg viewBox="0 0 700 300"><rect x="10" y="20" width="680" height="240" rx="30" fill="#3a7bd5"/><rect x="10" y="190" width="680" height="24" fill="#ffd34d"/>
-    ${[0, 1, 2, 3, 4].map((i) => `<rect x="${160 + i * 100}" y="50" width="80" height="90" rx="10" fill="#d6f4ff"/>`).join('')}
-    <rect x="40" y="50" width="90" height="190" rx="10" fill="#d6f4ff" stroke="#2a5fa8" stroke-width="6"/><path d="M85 50V240" stroke="#2a5fa8" stroke-width="4"/>
-    <rect x="560" y="28" width="110" height="44" rx="8" fill="#222"/><text x="615" y="62" text-anchor="middle" font-size="34" font-weight="700" fill="#ffb300">${num}</text>
+// 公車（11/30 加強）：車身顏色、號碼、車頭目的地圖每次不一樣
+export const BUS_COLORS = {
+  red: { body: '#e5484d', dark: '#b8343a', name: '紅色' },
+  blue: { body: '#3a7bd5', dark: '#2a5fa8', name: '藍色' },
+  green: { body: '#2fae5f', dark: '#21844a', name: '綠色' },
+  yellow: { body: '#f2c230', dark: '#c99a12', name: '黃色' },
+  orange: { body: '#f08a2c', dark: '#c56a18', name: '橘色' },
+};
+export function busSvg(num, color = 'blue', destIcon = '') {
+  const c = BUS_COLORS[color] || BUS_COLORS.blue;
+  const stripe = color === 'yellow' ? '#fff' : '#ffd34d';
+  return `<svg viewBox="0 0 700 300"><rect x="10" y="20" width="680" height="240" rx="30" fill="${c.body}"/><rect x="10" y="190" width="680" height="24" fill="${stripe}"/>
+    ${[0, 1, 2, 3].map((i) => `<rect x="${160 + i * 100}" y="80" width="80" height="80" rx="10" fill="#d6f4ff"/>`).join('')}
+    <rect x="40" y="50" width="90" height="190" rx="10" fill="#d6f4ff" stroke="${c.dark}" stroke-width="6"/><path d="M85 50V240" stroke="${c.dark}" stroke-width="4"/>
+    <rect x="470" y="26" width="206" height="96" rx="12" fill="#222"/>
+    <text x="${destIcon ? 540 : 573}" y="${num >= 10 ? 96 : 98}" text-anchor="middle" font-size="${num >= 10 ? 62 : 70}" font-weight="900" fill="#ffb300">${num}</text>
+    ${destIcon ? `<rect x="600" y="34" width="70" height="80" rx="10" fill="#fff"/><svg x="602" y="40" width="66" height="66" viewBox="0 0 100 100">${destIcon}</svg>` : ''}
     <circle cx="160" cy="262" r="36" fill="#333"/><circle cx="160" cy="262" r="14" fill="#bbb"/><circle cx="560" cy="262" r="36" fill="#333"/><circle cx="560" cy="262" r="14" fill="#bbb"/>
     <rect x="660" y="150" width="30" height="24" rx="6" fill="#fff6a8"/></svg>`;
 }

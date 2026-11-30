@@ -1144,9 +1144,6 @@ Object.assign(LINES, {
   // ---- 公車（噗噗開公車） ----
   bus_hello: { kiki: '{name}！我們坐公車去！' },
   bus_line: { kiki: '等公車要排隊，站在站牌旁邊等。' },
-  bus_num: { kiki: '我們要坐五號公車。看到五號公車來了，就點它！' },
-  bus_not: { kiki: '這台不是五號喔，再等一下。' },
-  bus_num_ok: { kiki: '五號公車來了！' },
   bus_welcome: { pupu: '歡迎坐公車！上車請刷卡，嗶一下。' },
   bus_hold: { pupu: '坐好，抓好扶手，公車要開囉！' },
   bus_strap_tap: { pupu: '點一下上面的扶手，把它抓好。' },
@@ -1588,7 +1585,7 @@ Object.assign(LINES, {
   dn_fire: { yongyong: '{name}聽到警報會低低的逃出去，撿到打火機交給大人，還會按一一九，是小小消防員！' },
   dn_library: { gugu: '{name}在圖書館小小聲說話、輕輕翻書，借書還書，還把書放回書架，大家都能安靜看書。' },
   dn_hike: { tiaotiao: '{name}帶水上山、走在步道上，小動物只看不抓，垃圾也帶下山，好愛護大自然！' },
-  dn_bus: { pupu: '{name}排隊上車、刷卡、抓好扶手，還讓座給烏龜爺爺，到站按下車鈴，是有禮貌的乘客。' },
+  dn_bus: { pupu: '{name}仔細聽、找到要坐的公車，排隊上車、刷卡、抓好扶手，還讓座給烏龜爺爺，聽廣播到站按下車鈴，是細心又有禮貌的乘客。' },
   dn_train: { pupu: '{name}站在黃色線後面、先下後上、找對座位，在車廂裡坐好小小聲，坐火車好安全。' },
   dn_cruise: { pupu: '{name}穿好救生衣、提醒奇奇不能爬欄杆，也沒有餵海鷗，坐船好安全。' },
   dn_zoo: { sensen: '{name}今天輕輕對待動物、遵守動物園的規矩，還認識了好多動物，動物們都好開心！' },
@@ -2189,3 +2186,42 @@ Object.assign(LINES, {
   dn_zhuyin_rv: { gugu: '{name}寫字前先坐好，照著筆順認真練習，字越寫越端正了！' },
   zy_mission: { gugu: '拿紙和鉛筆，把今天學的寫三次給爸爸媽媽看。寫字前也要先坐好喔！' },
 });
+
+// ---------- 11/30 遊玩時間分開：選人畫面點到在休息的人 ----------
+Object.assign(LINES, {
+  pk_rest: { kiki: '{name}在休息喔！眼睛休息一下，等時鐘的黃色走完，再來玩！' },
+  pk_rest_both: { kiki: '{name}還在休息喔！等兩個人都休息好了，再一起玩。' },
+});
+
+// ---------- 11/30 公車加強：每次坐的公車不一樣，要聽、要記、要判斷 ----------
+{
+  const ZH = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
+  const zh = (n) => (n < 10 ? ZH[n] : `${n >= 20 ? ZH[Math.floor(n / 10)] : ''}十${n % 10 ? ZH[n % 10] : ''}`);
+  const COLOR = { red: '紅色', blue: '藍色', green: '綠色', yellow: '黃色', orange: '橘色' };
+  const PLACE = { park: '公園', library: '圖書館', theater: '明星劇場', market: '超市', fire: '消防局', clinic: '診所', police: '警察局' };
+  const L = {};
+  // 3 歲：顏色＋一位數
+  for (const [c, cn] of Object.entries(COLOR)) {
+    for (let n = 1; n <= 9; n += 1) L[`bus_tc_${c}_${n}`] = { kiki: `我們要坐${cn}的${zh(n)}號公車！${cn}，${zh(n)}號。` };
+  }
+  // 6 歲：兩位數
+  for (let n = 10; n <= 39; n += 1) L[`bus_tn_${n}`] = { kiki: `我們要坐${zh(n)}號公車！聽清楚喔，${zh(n)}號。` };
+  // 6 歲：只說要去哪裡，看車頭的圖
+  for (const [k, pn] of Object.entries(PLACE)) {
+    L[`bus_td_${k}`] = { kiki: `我們要坐去${pn}的公車！看看公車前面的圖，哪一台是去${pn}的？` };
+    L[`bus_next_${k}`] = { pupu: `下一站，${pn}。` };
+    L[`bus_where_${k}`] = { pupu: `我們要在${pn}下車。仔細聽廣播，聽到${pn}，就按下車鈴！` };
+  }
+  for (let n = 3; n <= 5; n += 1) L[`bus_cnt_${n}`] = { pupu: `我們要坐${zh(n)}站。每到一站就數一數，到第${zh(n)}站，按下車鈴！` };
+  Object.assign(LINES, L, {
+    bus_listen: { kiki: '仔細聽喔，奇奇只說一次，要記住我們坐哪一台公車！' },
+    bus_wave: { kiki: '看到我們要坐的公車，要招手，公車才會停下來。點它招手！記不得的話，點奇奇再聽一次。' },
+    bus_ok: { kiki: '找到了！我們招手，公車停下來了！' },
+    bus_not_num: { kiki: '這台的號碼不一樣喔，不是我們要坐的。再聽一次：' },
+    bus_not_color: { kiki: '這台的顏色不一樣喔，不是我們要坐的。再聽一次：' },
+    bus_not_dest: { kiki: '看看公車前面的圖，這台不是去那裡的。再聽一次：' },
+    bus_miss: { kiki: '啊，我們要坐的公車開走了！沒關係，等下一班，這次要招手喔。' },
+    bus_bell_early2: { pupu: '還不是這一站喔，仔細聽廣播。' },
+    bus_bell_hint: { pupu: '到了喔！就是這一站，快按下車鈴。' },
+  });
+}

@@ -3,8 +3,8 @@ export const STAGE_W = 1200;
 export const STAGE_H = 900;
 
 export const DEFAULT_SETTINGS = {
-  sessionMin: 15, // 每次可玩幾分鐘（角色下班）
-  restMin: 60,    // 下班後休息幾分鐘才能再玩
+  playMin: { yh: 15, xz: 7, both: 7 }, // 每次可玩幾分鐘（角色下班）：11/30 John 分開設定（向澤專注約 7 分鐘）
+  restMin: 60,    // 下班後休息幾分鐘才能再玩（兩個小孩各自算）
   bedtime: 21,    // 幾點後角色都睡了
   wake: 6,        // 幾點起床
   musicVol: 'mid', // 音樂大小：low、mid、high

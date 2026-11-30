@@ -4,7 +4,7 @@ import { el, $, $$, wait, pick, burst, centerOf, onTap } from '../core/dom.js';
 import { sfx, playMusic } from '../core/audio.js';
 import { speak, hush } from '../core/voice.js';
 import { phase, hour, currentSlot } from '../core/clock.js';
-import { state, save, hasClaimed, claim, addItem } from '../core/store.js';
+import { state, save, hasClaimed, claim, addItem, startRest } from '../core/store.js';
 import * as weather from '../core/weather.js';
 import {
   mianSvg, roomSvg, spotsSvg, BLANKET, TOYS, TOY_HOME, toySvg, HOME_SPOTS, OUTFIT_ICONS, BOOKS,
@@ -364,8 +364,7 @@ export function mountBedroom(stage, { profile, onExit }) {
     root.classList.add('lights-out');
     await wait(1600);
     if (!alive) return;
-    state.session.restUntil = Date.now() + state.settings.restMin * 60000;
-    state.session.usedMs = 0;
+    startRest(profile.members);
     save();
     destroy();
     onExit('rest');

@@ -10,7 +10,7 @@ import * as weather from '../core/weather.js';
 import * as fest from '../core/festival.js';
 import { NIGHTCAP } from '../art/characters.js';
 import { TREE_ICON } from '../art/xmas.js';
-import { state, save, shelfLayout, swapShelf, SHELF_COLS } from '../core/store.js';
+import { state, save, shelfLayout, swapShelf, SHELF_COLS, restUntil, isResting, canPlay } from '../core/store.js';
 import { characterSvg, avatarSvg } from '../art/characters.js';
 import { SERIES, itemSvg } from '../art/items.js';
 import { cardHtml } from './stamps.js';
@@ -64,6 +64,21 @@ export function lockButton(onOpen) {
 // → 十位明星一位一位進場 → 奇奇歡迎 → 三個頭像飄上來。點畫面可以跳過。
 // 之後回到首頁（休息完、從房子回來）：短版，布置和明星都在，奇奇說一句。
 let introDone = false;
+// 頭像上的休息標示：月亮＋小時鐘（黃色是還要休息多久，跟休息畫面一樣從現在的長針開始）
+function restTag(id) {
+  const ids = id === 'both' ? ['yh', 'xz'].filter((k) => isResting(k)) : [id];
+  const end = Math.max(...ids.map((k) => restUntil(k)));
+  const t = now();
+  const a0 = (t.getMinutes() + t.getSeconds() / 60) * 6;
+  const span = Math.min(359.99, Math.max(0, (end - Date.now()) / 3600000) * 360);
+  const pt = (deg, r = 30) => { const a = (deg - 90) * Math.PI / 180; return `${(40 + r * Math.cos(a)).toFixed(1)} ${(40 + r * Math.sin(a)).toFixed(1)}`; };
+  const pie = span >= 359.9 ? '<circle cx="40" cy="40" r="30" fill="#ffd34d"/>'
+    : `<path d="M40 40L${pt(a0)}A30 30 0 ${span > 180 ? 1 : 0} 1 ${pt(a0 + span)}Z" fill="#ffd34d"/>`;
+  return `<svg viewBox="0 0 80 80" width="96" height="96"><circle cx="40" cy="40" r="37" fill="#fff" stroke="#e0a800" stroke-width="5"/>${pie}
+    <path d="M40 40L${pt(a0, 27)}" stroke="#7a5230" stroke-width="4" stroke-linecap="round"/><circle cx="40" cy="40" r="4" fill="#7a5230"/></svg>
+    <svg class="moon" viewBox="0 0 60 60" width="70" height="70"><path d="M40 8A24 24 0 1 0 52 40A19 19 0 1 1 40 8Z" fill="#ffe27a" stroke="#c9a227" stroke-width="3"/><text x="40" y="26" font-size="15" font-weight="900" fill="#5a6bd8">z</text><text x="48" y="14" font-size="11" font-weight="900" fill="#5a6bd8">z</text></svg>`;
+}
+
 export function showProfiles(stage, { onParent }) {
   return new Promise((resolve) => {
     const full = !introDone;
@@ -97,9 +112,31 @@ export function showProfiles(stage, { onParent }) {
       node.classList.add('logo-on', 'avs-on');
       $$('.op-decor, .op-char', node).forEach((n) => n.classList.add('in'));
     };
+    // 11/30：休息各自算。在休息的人（一起玩：有人在休息）頭像變灰、蓋上月亮和小時鐘，點了奇奇說在休息
+    const markRest = () => {
+      if (!node.isConnected) { clearInterval(restTimer); return; }
+      node.querySelectorAll('.who').forEach((b) => {
+        const id = b.dataset.id;
+        const off = !canPlay(id);
+        b.classList.toggle('resting', off);
+        b.querySelector('.rest-tag')?.remove();
+        if (off) b.insertAdjacentHTML('beforeend', `<span class="rest-tag">${restTag(id)}</span>`);
+      });
+    };
+    markRest();
+    const restTimer = setInterval(markRest, 5000);
     node.querySelectorAll('.who').forEach((b) => onTap(b, async () => {
       if (chosen || !node.classList.contains('avs-on')) return;
+      if (!canPlay(b.dataset.id)) {
+        sfx('snore');
+        const id = b.dataset.id;
+        const one = id === 'both' ? ['yh', 'xz'].find((k) => isResting(k)) : id;
+        if (id === 'both') speak('kiki', 'pk_rest_both', { name: PROFILES[one].name, who: one });
+        else speak('kiki', 'pk_rest', { name: PROFILES[id].name, who: id });
+        return;
+      }
       chosen = true;
+      clearInterval(restTimer);
       hush();
       b.classList.add('chosen');
       sfx('fanfare');
@@ -171,7 +208,8 @@ function restRing() {
   const t = now();
   const m = t.getMinutes() + t.getSeconds() / 60;
   const h = (t.getHours() % 12) + m / 60;
-  const leftMs = Math.max(0, state.session.restUntil - Date.now());
+  // 兩個人都在休息才會看到這個畫面：先休息好的那個人就可以玩了
+  const leftMs = Math.max(0, Math.min(restUntil('yh'), restUntil('xz')) - Date.now());
   const span = Math.min(359.99, (leftMs / 3600000) * 360);
   const R = 74;
   const pt = (deg, r = R) => {

@@ -125,7 +125,12 @@ export function mergeStates(L, C, cloudNewer) {
     o.profiles[id] = mergeProfile(L.profiles?.[id], C.profiles?.[id], cloudNewer);
   }
   const ns = (cloudNewer ? C.session : L.session) || {};
-  o.session = { ...ns, restUntil: Math.max(L.session?.restUntil || 0, C.session?.restUntil || 0) };
+  // 11/30：休息各自算，兩邊取比較晚的（舊格式的 restUntil 當兩個人都在休息）
+  const restOf = (x, id) => x?.rest?.[id] ?? x?.restUntil ?? 0;
+  o.session = {
+    used: { yh: 0, xz: 0, both: 0, ...(ns.used || {}) },
+    rest: Object.fromEntries(['yh', 'xz'].map((id) => [id, Math.max(restOf(L.session, id), restOf(C.session, id))])),
+  };
   o.settings = { ...(cloudNewer ? L.settings : C.settings), ...(cloudNewer ? C.settings : L.settings) };
   o.settings.birthdays = { ...(L.settings?.birthdays || {}), ...(C.settings?.birthdays || {}) };
   return o;
