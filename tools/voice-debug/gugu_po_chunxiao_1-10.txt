@@ -1,0 +1,12 @@
+24 個停頓，長度 0.80 0.84 0.78 0.14 1.40 0.32 0.48 0.36 0.92 0.36 0.14 0.60 0.64 0.20 0.28 0.44 0.16 0.60 0.24 2.00 0.70 2.20 0.92 0.94
+
+gugu/po_chunxiao_1	春眠不覺曉，
+gugu/po_chunxiao_2	處處聞啼鳥。
+gugu/po_chunxiao_3	夜來風雨聲，
+gugu/po_chunxiao_4	花落知多少。
+gugu/po_chunxiao_all	春眠不覺曉，處處聞啼鳥。夜來風雨聲，花落知多少。
+gugu/po_chunxiao_m	春天睡得好舒服，天亮了都不知道，到處都聽得到小鳥在唱歌。想起昨天晚上又颳風又下雨，不知道吹落了多少花。早上醒來，聽聽看窗外有什麼聲音。
+gugu/po_guanque_t	《登鸛雀樓》，王之渙。
+gugu/po_guanque_1	白日依山盡，
+gugu/po_guanque_2	黃河入海流。
+gugu/po_guanque_3	欲窮千里目，
