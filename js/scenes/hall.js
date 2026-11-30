@@ -15,12 +15,12 @@ import { turnsOn, passTurn, freeTurns } from '../core/turns.js';
 
 const HOST = 'kiki';
 // 招牌動作與聲音
-const MOVE = { dudu: 'waddle', kiki: 'hop', bobo: 'bounce', mian: 'sway', gugu: 'flap', doudou: 'wag', pupu: 'bounce', tiaotiao: 'flip', yuanyuan: 'hop', lili: 'spin', gaogao: 'sway', yongyong: 'hop', sensen: 'sway', lulu: 'flip' };
-const SND = { dudu: 'squeak', kiki: 'boing', bobo: 'drum', mian: 'baa', gugu: 'ding', doudou: 'boing', pupu: 'horn', tiaotiao: 'whoosh', yuanyuan: 'trumpet', lili: 'coin', gaogao: 'ding', yongyong: 'horn', sensen: 'sparkle', lulu: 'bubble' };
+const MOVE = { dudu: 'waddle', kiki: 'hop', bobo: 'bounce', mian: 'sway', gugu: 'flap', doudou: 'wag', pupu: 'bounce', tiaotiao: 'flip', yuanyuan: 'hop', lili: 'spin', gaogao: 'sway', yongyong: 'hop', sensen: 'sway', lulu: 'flip', banban: 'hop' };
+const SND = { dudu: 'squeak', kiki: 'boing', bobo: 'drum', mian: 'baa', gugu: 'ding', doudou: 'boing', pupu: 'horn', tiaotiao: 'whoosh', yuanyuan: 'trumpet', lili: 'coin', gaogao: 'ding', yongyong: 'horn', sensen: 'sparkle', lulu: 'bubble', banban: 'whistle' };
 // 小明星徽章：一起做的種類 → 圖示
 export const HABITS = [
   ['sleep', 'moon'], ['out', 'shoes'], ['meal', 'bowl'], ['brush', 'toothbrush'], ['wash', 'hands'], ['bag', 'bag'], ['homework', 'homework'],
-  ['gym', 'bunny'], ['ride', 'redcar'], ['outing', 'park'], ['doctor', 'steth'], ['shop', 'cart'], ['bath', 'bathtub'], ['fun', 'ferris'], ['firecheck', 'alarm'], ['read', 'book'], ['english', 'abc'], ['quake', 'quake'], ['stairs', 'stairs'], ['times', 'times'], ['zhuyin', 'zhuyin'], ['poem', 'poem'],
+  ['gym', 'bunny'], ['ride', 'redcar'], ['outing', 'park'], ['doctor', 'steth'], ['shop', 'cart'], ['bath', 'bathtub'], ['fun', 'ferris'], ['firecheck', 'alarm'], ['read', 'book'], ['english', 'abc'], ['quake', 'quake'], ['stairs', 'stairs'], ['times', 'times'], ['zhuyin', 'zhuyin'], ['poem', 'poem'], ['police', 'police'],
 ];
 const tierOf = (n) => BADGE_TIERS.filter((t) => n >= t).length;
 

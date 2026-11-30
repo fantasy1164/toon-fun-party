@@ -47,6 +47,7 @@ export const GUESTS = {
   yongyong: { id: 'yongyong', name: '勇勇', tts: { pitch: 0.8, rate: 0.98 } },
   sensen: { id: 'sensen', name: '森森園長', tts: { pitch: 0.85, rate: 0.9 } },
   lulu: { id: 'lulu', name: '露露館長', tts: { pitch: 1.35, rate: 0.95 } },
+  banban: { id: 'banban', name: '斑斑警官', tts: { pitch: 1.15, rate: 0.95 } },   // 11/30 警察局
   // 首頁喊標題的兩個小朋友
   kidgirl: { id: 'kidgirl', name: '小女孩', tts: { pitch: 1.9, rate: 1.15 } },
   kidboy: { id: 'kidboy', name: '小男孩', tts: { pitch: 1.7, rate: 1.15 } },
@@ -67,7 +68,8 @@ export const REWARD_SLOTS = {
   stairs: { day: [7, 21] },
   times: { day: [7, 21] },
   zhuyin: { day: [7, 21] },
-  poem: { day: [7, 21] },     // 詩詞複習（11/30）   // 注音課（11/27）    // 九九乘法（11/21）   // 樓梯間（11/21）：晚上上樓睡覺前也能領
+  poem: { day: [7, 21] },     // 詩詞複習（11/30）
+  police: { day: [8, 18] },   // 警察局（11/30）   // 注音課（11/27）    // 九九乘法（11/21）   // 樓梯間（11/21）：晚上上樓睡覺前也能領
   market: { day: [8, 20] },
   bath: { evening: [17, 22] },
   amuse: { day: [9, 19] },
@@ -110,7 +112,7 @@ export const SEA_SHOWS = {
 export const SEA_SHOW_LEN = 0.5;
 
 // 明星牆：每位角色一塊星星牌（照這個順序）
-export const STARS = ['dudu', 'kiki', 'bobo', 'mian', 'gugu', 'doudou', 'pupu', 'tiaotiao', 'yuanyuan', 'lili', 'gaogao', 'yongyong', 'sensen', 'lulu'];
+export const STARS = ['dudu', 'kiki', 'bobo', 'mian', 'gugu', 'doudou', 'pupu', 'tiaotiao', 'yuanyuan', 'lili', 'gaogao', 'yongyong', 'sensen', 'lulu', 'banban'];
 // 好朋友星星：一起做幾次集滿
 export const FRIEND_MAX = 5;
 // 小明星徽章：累計幾次變銅、銀、金

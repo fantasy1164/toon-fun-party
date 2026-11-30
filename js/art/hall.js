@@ -1,7 +1,8 @@
 // 明星劇場：紫色牆、紅布幕、燈泡、木頭舞台。上面兩排明星牌，舞台中間是小孩自己的明星牌。
 import { characterSvg, avatarSvg } from './characters.js';
 
-export const PLAQUE = { w: 180, h: 212, x0: 30, dx: 162, rows: [92, 318], per: 7 };
+export const PLAQUE = { w: 140, h: 212, x0: 61, dx: 134, rows: [96, 318], per: 8 };
+// 11/30 斑斑警官加入（第 15 位）：一排 8 塊，牌子再縮小一點（CSS 寬 140）
 // 一排 7 塊（11/17 森森園長加入，第 13 位），第二排比較少就置中；牌子縮小一點（CSS）
 export function plaquePos(i, total = 11) {
   const r = Math.floor(i / PLAQUE.per);

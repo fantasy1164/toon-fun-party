@@ -469,12 +469,50 @@ function lulu(extra = '') {
   </g>`;
 }
 
+
+// 斑馬 斑斑警官（11/30 警察局）：親切、可靠的女警官。深藍制服、警帽、警徽；身上的條紋像斑馬線
+function banban(extra = '') {
+  return `
+  <g class="char banban">
+    <ellipse cx="120" cy="312" rx="88" ry="11" fill="#000" opacity=".12"/>
+    <rect x="82" y="262" width="32" height="44" rx="10" fill="#1f2f55"/><rect x="126" y="262" width="32" height="44" rx="10" fill="#1f2f55"/>
+    <rect x="78" y="296" width="40" height="14" rx="6" fill="#222"/><rect x="122" y="296" width="40" height="14" rx="6" fill="#222"/>
+    <g class="arm arm-l"><ellipse cx="58" cy="222" rx="20" ry="40" fill="#2b4c9b" transform="rotate(20 58 222)"/><circle cx="46" cy="256" r="15" fill="#f4f4f4"/><path d="M38 250h16M38 258h16" stroke="#333" stroke-width="3"/></g>
+    <g class="arm arm-r"><ellipse cx="182" cy="222" rx="20" ry="40" fill="#2b4c9b" transform="rotate(-20 182 222)"/><circle cx="194" cy="256" r="15" fill="#f4f4f4"/><path d="M186 250h16M186 258h16" stroke="#333" stroke-width="3"/></g>
+    <path d="M64 188Q120 170 176 188L168 278H72Z" fill="#2b4c9b"/>
+    <path d="M120 184V278" stroke="#1f3a7a" stroke-width="4"/>
+    ${[206, 230, 254].map((y) => `<circle cx="120" cy="${y}" r="4" fill="#ffd34d"/>`).join('')}
+    <path d="M72 252H168" stroke="#1a1a1a" stroke-width="9"/><rect x="112" y="246" width="16" height="12" rx="2" fill="#c9a227"/>
+    <path d="M96 186L120 208L144 186" fill="#fff"/><path d="M114 196L120 230L126 196Z" fill="#1f2f55"/>
+    <g transform="translate(150 212)"><path d="M0 -12L10 -6V4Q10 12 0 16Q-10 12 -10 4V-6Z" fill="#ffd34d" stroke="#c9a227" stroke-width="2"/><circle cy="2" r="3.5" fill="#2b4c9b"/></g>
+    <!-- 頭：長長的臉、黑白條紋、鬃毛 -->
+    <path d="M90 30Q96 6 108 24M150 30Q144 6 132 24" stroke="#1a1a1a" stroke-width="10" fill="#f4f4f4" stroke-linejoin="round"/>
+    <path d="M80 70Q78 26 120 24Q162 26 160 70L156 128Q152 168 120 170Q88 168 84 128Z" fill="#f4f4f4"/>
+    <path d="M86 46Q120 36 154 46M82 64Q120 54 158 64M84 84Q100 80 104 86M136 86Q140 80 156 84M86 104Q96 100 100 106M140 106Q144 100 154 104" stroke="#1a1a1a" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <path d="M100 18Q120 4 140 18L136 28Q120 20 104 28Z" fill="#1a1a1a"/>
+    <ellipse cx="120" cy="144" rx="30" ry="24" fill="#5a5a66"/>
+    <ellipse cx="108" cy="140" rx="4.5" ry="6" fill="#2a2a30"/><ellipse cx="132" cy="140" rx="4.5" ry="6" fill="#2a2a30"/>
+    ${eyes(100, 140, 100, '#f4f4f4')}
+    <circle cx="86" cy="120" r="9" fill="#ffb0c4" opacity=".6"/><circle cx="154" cy="120" r="9" fill="#ffb0c4" opacity=".6"/>
+    <ellipse class="mouth" cx="120" cy="158" rx="10" ry="5" fill="#b8412f"/>
+    <!-- 警帽 -->
+    <g transform="translate(0 -4)">
+      <path d="M74 50Q120 8 166 50Z" fill="#1f2f55"/>
+      <path d="M70 50H170Q168 60 160 60H80Q72 60 70 50Z" fill="#141e38"/>
+      <path d="M76 44Q120 30 164 44" stroke="#c9a227" stroke-width="4" fill="none"/>
+      <path d="M120 20l6 10h11l-9 7l4 11l-12 -7l-12 7l4 -11l-9 -7h11z" fill="#ffd34d"/>
+    </g>
+    ${extra}
+    ${zzz}
+  </g>`;
+}
+
 export const NIGHTCAP = {
   dudu: `<g class="cap"><path d="M64 60Q96 -14 176 44L180 60Q120 40 62 74Z" fill="#7a8cff"/><path d="M62 66Q120 44 182 62" stroke="#fff" stroke-width="12" fill="none" stroke-linecap="round"/><circle cx="182" cy="40" r="13" fill="#fff"/></g>`,
   kiki: `<g class="cap"><path d="M70 56Q100 -4 168 34L170 50Q120 36 70 66Z" fill="#7a8cff"/><path d="M70 60Q120 40 172 52" stroke="#fff" stroke-width="11" fill="none" stroke-linecap="round"/><circle cx="174" cy="32" r="12" fill="#fff"/></g>`,
 };
 
-const BUILDERS = { dudu, kiki, santa, bobo, mian, gugu, pupu, doudou, tiaotiao, yuanyuan, lili, gaogao, yongyong, sensen, lulu };
+const BUILDERS = { dudu, kiki, santa, bobo, mian, gugu, pupu, doudou, tiaotiao, yuanyuan, lili, gaogao, yongyong, sensen, lulu, banban };
 
 // 回傳可放進 <svg> 的角色群組，x、y 為左上角，s 為縮放。
 export function characterSvg(id, { x = 0, y = 0, s = 1, extra = '' } = {}) {

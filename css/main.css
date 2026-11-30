@@ -2235,3 +2235,34 @@ body.turn-xz .tg .tg-ok:not(.play) { right: 150px; background: #19b45a; }
 .parent .pm-kid .pm-known { font-size: 16px; padding: 4px 10px; margin-left: auto; }
 .parent .pm-kid .pm-known.on { background: #d8f5dd; color: #1d7a34; }
 .parent .pm-msg { font-weight: 700; }
+/* ---------- 警察局（11/30）---------- */
+.police .pl-phone { position: absolute; left: 230px; top: 110px; width: 760px; height: 420px; z-index: 12; display: flex; gap: 26px; align-items: center; }
+.police .pl-phone.hidden { display: none; }
+.police .pl-case { width: 320px; height: 250px; border-radius: 22px; background: #fff; box-shadow: 0 10px 0 rgba(0,0,0,.15); display: flex; align-items: center; justify-content: center; opacity: 0; transform: scale(.6); transition: opacity .3s, transform .4s cubic-bezier(.34,1.56,.64,1); }
+.police .pl-case.in { opacity: 1; transform: none; }
+.police .pl-set { position: relative; width: 300px; height: 380px; }
+.police .pl-set > svg { position: absolute; inset: 0; }
+.police .pl-btns { position: absolute; left: 22px; top: 140px; display: flex; gap: 16px; }
+.police .pl-dial { padding: 0; border: 0; background: none; border-radius: 22px; }
+.police .pl-dial svg { display: block; }
+.police .pl-dial.glow { filter: drop-shadow(0 0 12px var(--glow, #ffd000)) drop-shadow(0 0 6px var(--glow, #ffd000)); animation: pulse .6s ease-in-out infinite alternate; }
+.police .pl-road { position: absolute; left: calc(var(--bleed, 0px) * -1); right: calc(var(--bleed, 0px) * -1); top: 380px; height: 260px; z-index: 11; overflow: hidden; }
+.police .pl-road.hidden { display: none; }
+.police .pl-asphalt { position: absolute; inset: 0; } .police .pl-asphalt svg { width: 100%; height: 100%; display: block; }
+.police .pl-car { position: absolute; top: 120px; transition: top .7s ease-out, transform .7s; }
+.police .pl-car.aside { top: 6px; transform: scale(.9); }
+.police .pl-pcar { position: absolute; left: -340px; top: 110px; }
+.police .pl-road.go .pl-pcar { left: 1500px; transition: left 3.4s linear 1.1s; }
+.police .pl-road.go .pl-lights .r { animation: plBlink .3s steps(1) infinite; } .police .pl-road.go .pl-lights .b { animation: plBlink .3s steps(1) .15s infinite; }
+@keyframes plBlink { 50% { opacity: .2; } }
+.police .kt-thing.pl-siren { z-index: 13; }
+.police .pl-print { position: absolute; left: 200px; top: 150px; width: 640px; height: 320px; z-index: 12; display: flex; align-items: center; justify-content: center; gap: 40px; }
+.police .pl-print.hidden { display: none; }
+.police .pl-ink, .police .pl-card { padding: 0; border: 0; background: none; border-radius: 16px; }
+.police .pl-cards { display: flex; gap: 24px; }
+.police .pl-ink.glow, .police .pl-card.glow { filter: drop-shadow(0 0 12px var(--glow, #ffd000)) drop-shadow(0 0 6px var(--glow, #ffd000)); animation: pulse .6s ease-in-out infinite alternate; }
+.police .pl-wallet { z-index: 6; transition: left .5s, top .5s; }
+
+/* 11/30 明星劇場 15 位：一排 8 塊 */
+.hall .hf-plaque { width: 140px; }
+.hall .hf-plaque > svg { width: 140px; height: 132px; }

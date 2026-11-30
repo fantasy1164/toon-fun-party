@@ -40,6 +40,7 @@ import { mountStairs } from './scenes/stairs.js';
 import { mountTimes } from './scenes/times.js';
 import { mountZhuyin } from './scenes/zhuyin.js';
 import { mountPoem } from './scenes/poem.js';
+import { mountPolice } from './scenes/police.js';
 import { chooseMode, mountTogether } from './scenes/together.js';
 import { mountEnglish, englishOpen } from './scenes/english.js';
 import { setupTurns, turnsScene } from './core/turns.js';
@@ -215,7 +216,7 @@ const zooArea = (area) => (stage2, opts) => mountZoo(stage2, { ...opts, area });
 const ZOO_MOUNT = Object.fromEntries(['kids', 'taiwan', 'rain', 'africa', 'desert', 'aus', 'penguin', 'panda'].map((a) => [a, zooArea(a)]));
 // 歡樂島海生館（11/19）：三個館＋迎賓廣場
 const SEA_MOUNT = Object.fromEntries(['tw', 'coral', 'world', 'plaza'].map((h) => [h, (stage2, opts) => mountSea(stage2, { ...opts, hall: h })]));
-const MOUNT = { ...ZOO_MOUNT, ...SEA_MOUNT, tram: (stage2, opts) => mountZoo(stage2, { ...opts, tour: true }), snack: mountSnack, gift: mountGift, door: mountDoor, kitchen: mountKitchen, bedroom: mountBedroom, car: mountCar, school: mountSchool, farm: mountFarm, park: mountPark, party: mountParty, newyear: mountNewYear, theater: mountHall, clinic: mountClinic, market: mountMarket, amuse: mountAmuse, fire: mountFire, dental: mountDental, library: mountLibrary, trail: mountHike, stairs: mountStairs };
+const MOUNT = { ...ZOO_MOUNT, ...SEA_MOUNT, tram: (stage2, opts) => mountZoo(stage2, { ...opts, tour: true }), snack: mountSnack, gift: mountGift, door: mountDoor, kitchen: mountKitchen, bedroom: mountBedroom, car: mountCar, school: mountSchool, farm: mountFarm, park: mountPark, party: mountParty, newyear: mountNewYear, theater: mountHall, clinic: mountClinic, market: mountMarket, amuse: mountAmuse, fire: mountFire, dental: mountDental, library: mountLibrary, trail: mountHike, stairs: mountStairs, police: mountPolice };
 
 function startScene(make) {
   if (used() === 0) warned = false;

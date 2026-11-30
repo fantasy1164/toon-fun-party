@@ -10,6 +10,13 @@ export const PLUSH_IDS = ['panda', 'koala', 'penguin', 'giraffe', 'lion', 'eleph
 export const ITEMS = {
 
   // 露露館長的海生館系列（迎賓廣場、往下坐纜車）
+  // 斑斑警官（11/30 警察局）
+  ban_cap: `<path d="M16 58Q50 10 84 58Z" fill="#1f2f55"/><path d="M10 58H90Q88 72 76 72H24Q12 72 10 58Z" fill="#141e38"/><path d="M20 50Q50 36 80 50" stroke="#c9a227" stroke-width="4" fill="none"/><path d="M50 22l6 11h12l-10 7l4 12l-12 -7l-12 7l4 -12l-10 -7h12z" fill="#ffd34d"/>`,
+  ban_badge: `<path d="M50 8L86 22V50Q86 80 50 94Q14 80 14 50V22Z" fill="#ffd34d" stroke="#c9a227" stroke-width="5"/><path d="M50 26l7 14h15l-12 9l5 15l-15 -9l-15 9l5 -15l-12 -9h15z" fill="#2b4c9b"/>`,
+  ban_whistle: `<path d="M18 40H62Q84 40 84 60Q84 80 62 80Q44 80 40 64H18Z" fill="#c9d0d6" stroke="#8a96a2" stroke-width="4" stroke-linejoin="round"/><circle cx="62" cy="60" r="8" fill="#8a96a2"/><path d="M18 40V52" stroke="#8a96a2" stroke-width="4"/><path d="M72 40Q80 20 92 22" stroke="#e5484d" stroke-width="4" fill="none"/><path d="M8 30l8 4M10 18l10 8" stroke="#5fc3e8" stroke-width="3" stroke-linecap="round"/>`,
+  ban_car: `<rect x="8" y="44" width="84" height="28" rx="10" fill="#fff" stroke="#2b4c9b" stroke-width="4"/><path d="M24 44L34 28H66L76 44Z" fill="#fff" stroke="#2b4c9b" stroke-width="4"/><rect x="38" y="30" width="24" height="12" fill="#bfe6fb"/><rect x="40" y="18" width="10" height="9" rx="2" fill="#e5484d"/><rect x="50" y="18" width="10" height="9" rx="2" fill="#3a7bd5"/><rect x="8" y="54" width="84" height="8" fill="#2b4c9b"/><circle cx="28" cy="74" r="9" fill="#333"/><circle cx="72" cy="74" r="9" fill="#333"/>`,
+  ban_light: `<rect x="12" y="40" width="46" height="22" rx="6" fill="#2b4c9b"/><path d="M58 36H70L70 66H58Z" fill="#c9d0d6"/><path d="M70 34L96 20V82L70 68Z" fill="#fff6a8" opacity=".9"/><rect x="24" y="46" width="12" height="6" rx="2" fill="#ffd34d"/>`,
+  ban_print: `<rect x="16" y="10" width="68" height="80" rx="8" fill="#fff" stroke="#c9d0d6" stroke-width="4"/><g fill="none" stroke="#5a6bd8" stroke-width="3">${[8, 14, 20, 26].map((r) => `<path d="M${50 - r} 58A${r} ${r + 4} 0 0 1 ${50 + r} 58"/>`).join('')}<path d="M44 58V64M56 58V66"/></g><path d="M28 80H72" stroke="#c9d0d6" stroke-width="3"/>`,
   lulu_ticket: `<g transform="rotate(-10 50 50)"><path d="M8 28H92V42A8 8 0 0 0 92 58V72H8V58A8 8 0 0 0 8 42Z" fill="#5fc3ea"/><path d="M68 28V72" stroke="#fff" stroke-width="3" stroke-dasharray="5 4"/><path d="M18 56Q22 38 40 38Q56 38 62 52Q50 62 34 62Q22 62 18 56Z" fill="#fff"/><path d="M60 50l6 -6v12z" fill="#fff"/><circle cx="28" cy="48" r="2.5" fill="#1d2433"/><path d="M76 42l3 6h6l-5 4l2 6l-6 -4l-6 4l2 -6l-5 -4h6z" fill="#ffd34d"/></g>`,
   lulu_shell: `<path d="M50 88L14 50Q20 16 50 12Q80 16 86 50Z" fill="#ffd0c0" stroke="#f0a090" stroke-width="4" stroke-linejoin="round"/>${[24, 37, 50, 63, 76].map((x) => `<path d="M50 86L${x} ${x === 50 ? 14 : 22 + Math.abs(50 - x) * 0.3}" stroke="#f0a090" stroke-width="3"/>`).join('')}<path d="M40 88h20l-4 8h-12z" fill="#f0a090"/>`,
   lulu_goggles: `<path d="M10 44Q8 30 22 30H78Q92 30 90 44" stroke="#3a7bd5" stroke-width="7" fill="none"/><rect x="14" y="38" width="32" height="28" rx="12" fill="#bfe6fb" stroke="#ff8a3c" stroke-width="6"/><rect x="54" y="38" width="32" height="28" rx="12" fill="#bfe6fb" stroke="#ff8a3c" stroke-width="6"/><path d="M46 52H54" stroke="#ff8a3c" stroke-width="6"/><path d="M20 46l8 -4M60 46l8 -4" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M80 66Q88 80 74 88" stroke="#5fc3ea" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="72" cy="88" r="5" fill="#ffd34d"/>`,
@@ -152,6 +159,7 @@ export const SERIES = {
   gaogao: ['gao_ticket', 'gao_balloon', 'gao_horse', 'gao_ferris', 'gao_popcorn', 'gao_cap'],
   sensen: ['sen_binoc', 'sen_hat', 'sen_tram', 'sen_paw', 'sen_leaf', 'sen_book'],
   plush: PLUSH_IDS.map((id) => `zp_${id}`),
+  banban: ['ban_cap', 'ban_badge', 'ban_whistle', 'ban_car', 'ban_light', 'ban_print'],
   lulu: ['lulu_ticket', 'lulu_shell', 'lulu_goggles', 'lulu_hat', 'lulu_bubble', 'lulu_badge'],
   ...Object.fromEntries(Object.entries(FIGURES).map(([h, ids]) => [`fig_${h}`, ids.map((id) => `fig_${id}`)])),
   kiki: ['kiki_leaf', 'kiki_ball', 'kiki_kite', 'kiki_car', 'kiki_star', 'kiki_mush'],

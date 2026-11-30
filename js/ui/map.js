@@ -9,7 +9,7 @@ import { state, save } from '../core/store.js';
 import { avatarSvg, kidFigure, useBody } from '../art/characters.js';
 import * as weather from '../core/weather.js';
 import * as fest from '../core/festival.js';
-import { mapBack, suburbBack, mountainBack, homeMini, amuseExt, stationExt, libraryExt, garageExt, dentalExt, fireExt, beachExt, trailExt, ZONES, ZONE_START, COAST_START, ZONE_CARD, walkPath, ridePath, MAP_CAR, MAP_BUS, MAP_TRAIN } from '../art/map.js';
+import { mapBack, suburbBack, mountainBack, homeMini, amuseExt, stationExt, libraryExt, garageExt, dentalExt, fireExt, policeExt, beachExt, trailExt, ZONES, ZONE_START, COAST_START, ZONE_CARD, walkPath, ridePath, MAP_CAR, MAP_BUS, MAP_TRAIN } from '../art/map.js';
 import { coastBack, twExt, coralExt, worldExt, whaleExt, plazaExt, cableExt, MAP_GONDOLA } from '../art/coast.js';
 import { schoolExt, farmExt, parkExt } from '../art/hub.js';
 import { clinicExt, theaterExt, marketExt } from '../art/town.js';
@@ -104,7 +104,7 @@ export function showMap(stage, profile, zone = 'city', { arrive = null } = {}) {
     const art = {
       home: () => homeMini(ph, { newyear: !!ny }), car: () => garageExt(ph), station: () => stationExt(ph),
       school: () => schoolExt(ph), library: () => libraryExt(ph), park: () => parkExt(ph), clinic: () => clinicExt(ph), dental: () => dentalExt(ph),
-      theater: () => theaterExt(ph, { party: profile.members.some((id) => state.profiles[id].partyDue > 0) }), market: () => marketExt(ph), fire: () => fireExt(ph),
+      theater: () => theaterExt(ph, { party: profile.members.some((id) => state.profiles[id].partyDue > 0) }), market: () => marketExt(ph), fire: () => fireExt(ph), police: () => policeExt(ph),
       farm: () => farmExt(ph), amuse: () => amuseExt(ph, open), beach: () => beachExt(ph, beachOpen()), trail: () => trailExt(ph),
       pier: () => pierExt(ph, { closed: zone === 'suburb' && !islandOpen(), side: zone === 'suburb' ? 'suburb' : 'island' }),
       tram: () => tramExt(ph), snack: () => snackExt(ph), gift: () => giftExt(ph),

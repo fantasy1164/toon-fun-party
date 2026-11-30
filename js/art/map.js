@@ -23,6 +23,8 @@ export const ZONES = {
     theater: { box: [820, 742, 112, 158], door: [876, 748], by: 'bus' },
     market: { box: [948, 756, 122, 144], door: [1009, 758], by: 'bus' },
     fire: { box: [850, 60, 320, 256], door: [1010, 318], by: 'bus' },
+    // 警察局（11/30）：家旁邊，走路去（從車庫的小路再往右）
+    police: { box: [956, 392, 176, 182], door: [1046, 572], by: 'walk' },
   },
   suburb: {
     station: { box: [450, 650, 300, 178], door: [600, 650] },
@@ -55,6 +57,7 @@ export function walkPath(zone, dest, from = null) {
   if (zone === 'suburb') return [ZONE_START.suburb, [d[0], 790], d];
   const start = [Z.home.door[0], Z.home.door[1] + 8];
   if (dest === 'car') return [start, [600, 600], [870, 600], d];
+  if (dest === 'police') return [start, [600, 600], [1046, 600], d];
   if (dest === 'station') return [start, [600, WALK_Y], [440, WALK_Y], [440, 600], [440, 330], [190, 330], d];
   if (dest === 'school') return [start, [600, WALK_Y], [440, WALK_Y], [440, 600], [140, 600], d];
   if (dest === 'library') return [start, [600, WALK_Y], [440, WALK_Y], [440, 600], [340, 600], d];
@@ -107,7 +110,7 @@ export function mapBack(ph, wx, { december = false } = {}) {
     <path d="M1160 ${ROAD_Y}V362Q1160 340 1136 340L1010 336" stroke="${road}" stroke-width="30" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
     <!-- 小路：火車站、學堂、圖書館、車庫 -->
     <path d="M440 ${WALK_Y}V330H190V300M440 600H140V530M340 600V530" stroke="#e8d2a8" stroke-width="22" fill="none" stroke-linejoin="round"/>
-    <path d="M600 600H870V566" stroke="#e8d2a8" stroke-width="22" fill="none" stroke-linejoin="round"/>
+    <path d="M600 600H870V566M870 600H1046V572" stroke="#e8d2a8" stroke-width="22" fill="none" stroke-linejoin="round"/>
     <path d="M600 566V${ROAD_Y - 30}" stroke="#e8d2a8" stroke-width="30"/>
     <rect x="0" y="${ROAD_Y - 26}" width="1200" height="52" fill="${road}"/>
     <path d="M0 ${ROAD_Y}H1200" stroke="#ffd34d" stroke-width="4" stroke-dasharray="26 22"/>
@@ -234,6 +237,20 @@ export function fireExt(ph) {
     <g transform="translate(50 172)"><rect width="98" height="56" rx="8" fill="#ff4d4f"/><rect x="66" y="8" width="24" height="18" rx="3" fill="#d6f4ff"/><path d="M6 6L60 -4" stroke="#c9d0d6" stroke-width="5"/><circle cx="20" cy="58" r="10" fill="#333"/><circle cx="78" cy="58" r="10" fill="#333"/><rect x="30" y="-6" width="12" height="8" rx="2" fill="#5fc3e8"/></g>
     ${[0, 1, 2, 3, 4, 5].map((i) => `<rect x="178" y="${128 + i * 20}" width="102" height="10" fill="${n ? '#4a3a3a' : '#7a6a6a'}"/>`).join('')}
     <rect x="270" y="8" width="20" height="70" fill="#a8282b"/><circle cx="280" cy="10" r="10" fill="${n ? '#ffd34d' : '#ffb84d'}"/>
+  </svg>`;
+}
+// 警察局（11/30）：藍白房子、屋頂上的警徽、門口停一台警車，紅藍警示燈晚上會閃
+export function policeExt(ph) {
+  const n = night(ph);
+  const w = n ? '#ffe680' : '#cfe8ff';
+  return `<svg viewBox="0 0 176 182"><rect x="10" y="48" width="156" height="104" fill="#f2f5fa"/><rect x="10" y="48" width="156" height="16" fill="#2b4c9b"/>
+    <path d="M2 52L88 14L174 52Z" fill="#1f2f55"/>
+    <g transform="translate(88 6)"><path d="M0 0L20 8V22Q20 36 0 44Q-20 36 -20 22V8Z" fill="#ffd34d" stroke="#c9a227" stroke-width="3"/><path d="M0 10l4 8h8l-6 5l2 8l-8 -5l-8 5l2 -8l-6 -5h8z" fill="#2b4c9b"/></g>
+    <rect x="22" y="76" width="34" height="30" rx="4" fill="${w}"/><rect x="120" y="76" width="34" height="30" rx="4" fill="${w}"/>
+    <rect x="70" y="86" width="36" height="66" rx="4" fill="#2b4c9b"/><circle cx="98" cy="122" r="3" fill="#ffd34d"/>
+    <g transform="translate(18 132)"><rect width="62" height="26" rx="8" fill="#fff" stroke="#2b4c9b" stroke-width="3"/><path d="M12 0L20 -12H44L52 0Z" fill="#fff" stroke="#2b4c9b" stroke-width="3"/><rect x="0" y="12" width="62" height="6" fill="#2b4c9b"/>
+      <rect class="pl-light r" x="24" y="-18" width="8" height="6" rx="2" fill="#e5484d"/><rect class="pl-light b" x="32" y="-18" width="8" height="6" rx="2" fill="#3a7bd5"/>
+      <circle cx="14" cy="28" r="7" fill="#333"/><circle cx="48" cy="28" r="7" fill="#333"/></g>
   </svg>`;
 }
 export function beachExt(ph, open) {

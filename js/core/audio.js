@@ -143,6 +143,10 @@ const SFX = {
   // 煙霧警報器：嗶嗶嗶三聲一組
   alarm: (t) => { for (let k = 0; k < 2; k++) for (let i = 0; i < 3; i++) tone(3100, t + k * 1.1 + i * 0.25, 0.16, { type: 'square', gain: 0.06 }); },
   // 消防車鳴笛：高低兩音交替
+  // 警察的哨子（11/30）：嗶——嗶，短短兩聲，有一點顫音
+  whistle: (t) => { for (let i = 0; i < 2; i++) { for (let k = 0; k < 6; k++) tone(k % 2 ? 2350 : 2500, t + i * 0.32 + k * 0.035, 0.04, { type: 'sine', gain: 0.07 }); } },
+  // 警車警笛（11/30）：比消防車快的高低交替
+  police: (t) => { for (let i = 0; i < 6; i++) { tone(1150, t + i * 0.3, 0.15, { type: 'square', gain: 0.035 }); tone(820, t + i * 0.3 + 0.15, 0.15, { type: 'square', gain: 0.035 }); } },
   siren: (t) => { for (let i = 0; i < 4; i++) { tone(960, t + i * 0.6, 0.3, { type: 'sawtooth', gain: 0.05 }); tone(720, t + i * 0.6 + 0.3, 0.3, { type: 'sawtooth', gain: 0.05 }); } },
   splash: (t) => noise(t, 0.5, { freq: 1800, to: 600, q: 0.7, gain: 0.35 }),
   shh: (t) => noise(t, 0.9, { freq: 4200, to: 3600, q: 1.2, gain: 0.25 }),
@@ -368,6 +372,12 @@ const TRACKS = {
     style: 'song', bpm: 120, lead: 'square', leadGain: 0.11,
     melody: seq('C5 . C5 . G4 . C5 . E5 . . . C5 . . .  D5 . D5 . B4 . D5 . F5 . . . D5 . . .  E5 . G5 . E5 . C5 . D5 . E5 . F5 . D5 .  E5 . C5 . G4 . B4 . C5 . . . . . . .'),
     bass: seq('C3 . . . G2 . . . C3 . . . G2 . . .  G2 . . . D3 . . . G2 . . . D3 . . .  C3 . . . E3 . . . F2 . . . G2 . . .  C3 . . . G2 . . . C3 . . . . . . .'),
+  },
+  // ---- 警察局（11/30）：精神、有節奏的巡邏小進行曲（G 大調，跟消防局的 C 大調分開）----
+  police: {
+    style: 'bg', bpm: 116, lead: 'triangle', leadGain: 0.19,
+    melody: seq('G4 . B4 . D5 . . B4  D5 . G5 . . . D5 .  E5 . D5 . B4 . G4 .  A4 . . . . . . .  B4 . D5 . G5 . . D5  E5 . G5 . A5 . . .  G5 . E5 . D5 . B4 .  G4 . . . . . . .'),
+    bass: seq('G2 . D3 . G2 . D3 .  G2 . D3 . G2 . D3 .  C3 . G3 . C3 . G3 .  D3 . A2 . D3 . A2 .  G2 . D3 . G2 . D3 .  C3 . G3 . C3 . G3 .  D3 . A2 . D3 . A2 .  G2 . D3 . G2 . . .'),
   },
   // ---- 登山：輕快的郊遊歌 ----
   hike: {
