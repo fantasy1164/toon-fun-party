@@ -135,3 +135,17 @@ export function poemPic(id, i, size = 160) {
 // 學堂選單的圖示：卷軸＋毛筆
 export const POEM_ICON = `<rect x="14" y="14" width="72" height="72" rx="10" fill="#fff6dc" stroke="#c9905a" stroke-width="4"/><rect x="8" y="10" width="84" height="10" rx="5" fill="#a0673a"/><rect x="8" y="80" width="84" height="10" rx="5" fill="#a0673a"/>
   ${[30, 44, 58].map((x) => `<path d="M${x} 28V${70}" stroke="#3a2a22" stroke-width="4" stroke-dasharray="6 5" stroke-linecap="round"/>`).join('')}<circle cx="72" cy="66" r="6" fill="#e5484d"/>`;
+
+// 國字＋注音（11/30）：每個字右邊直直排注音、聲調在注音右邊（教科書的樣子）。
+// text：國字；zy：注音，一字一個用空白分開（data/poems.js 的 POEM_ZY）
+const TONES = 'ˊˇˋ˙';
+export function zyText(text, zy, cls = '') {
+  const syl = zy.split(' ');
+  return `<span class="zyt ${cls}">${[...text].map((c, i) => {
+    const s = syl[i] || '';
+    const tone = TONES.includes(s.slice(-1)) ? s.slice(-1) : '';
+    const sym = [...(tone ? s.slice(0, -1) : s)];
+    const light = tone === '˙';
+    return `<span class="zc"><b>${c}</b><span class="zy n${sym.length}">${light ? '<em class="lt">˙</em>' : ''}${sym.map((x) => `<i>${x}</i>`).join('')}${tone && !light ? `<em class="t">${tone}</em>` : ''}</span></span>`;
+  }).join('')}</span>`;
+}

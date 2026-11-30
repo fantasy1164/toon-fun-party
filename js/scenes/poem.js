@@ -11,8 +11,8 @@ import { phase, dateKey } from '../core/clock.js';
 import { state, save, recordHabit } from '../core/store.js';
 import * as weather from '../core/weather.js';
 import { classroomBack } from '../art/school.js';
-import { POEMS, POEM_BY, POEM_ORDER } from '../data/poems.js';
-import { POEM_ART, poemPic } from '../art/poems.js';
+import { POEMS, POEM_BY, POEM_ORDER, POEM_ZY } from '../data/poems.js';
+import { POEM_ART, poemPic, zyText } from '../art/poems.js';
 import { makeScene, charDiv } from './party.js';
 import { turnsOn, passTurn } from '../core/turns.js';
 import { pickCard, tapOne, giveReward, kidNode, hardNow, shuffle } from './kit.js';
@@ -58,6 +58,7 @@ export function mountPoem(stage, { profile, onExit }) {
   const ph = phase();
   const inner = `
     <div class="po-board"></div>
+    <div class="po-read"></div>
     <div class="po-tray"></div>
     ${charDiv(HOST, 30, 410, 0.62)}
     ${kids.map((id, i) => kidNode(id, 130 + i * 120, 890)).join('')}
@@ -71,13 +72,30 @@ export function mountPoem(stage, { profile, onExit }) {
   const tray = $('.po-tray', root);
   const box = $('.kt-cards', root);
   const call = () => ctl.call();
-  const showText = () => profile.level === 'hard' || kids.includes('yh');   // 6 歲看得懂一些字：圖下面放詩句
+  // 6 歲（有妍卉）：圖下面放詩句，國字旁邊有注音（11/30 John：妍卉學到結合韻，可以自己照著念）
+  const showText = () => kids.includes('yh');
+  const read = $('.po-read', root);
+  let curPid = null;
+  // 下面的大字條：老師念到哪一句就放大哪一句（which：句子編號的陣列；全部時兩句一排）
+  function strip(which) {
+    if (!showText() || !which?.length) { read.classList.remove('show'); return; }
+    const P = POEM_BY[curPid];
+    const Z = POEM_ZY[curPid];
+    const one = (i) => `<span class="po-ln" data-i="${i}">${zyText(P.lines[i], Z.lines[i])}</span>`;
+    read.innerHTML = which.length === 4
+      ? `<div class="po-rr">${one(0)}${one(1)}</div><div class="po-rr">${one(2)}${one(3)}</div>`
+      : `<div class="po-rr">${which.map(one).join('')}</div>`;
+    read.classList.toggle('all', which.length === 4);
+    read.classList.add('show');
+  }
 
   // 黑板上四格（一句一格）；先空著，念到哪一句跳出哪一句
   function setBoard(pid, revealed = false) {
     const P = POEM_BY[pid];
-    board.innerHTML = `<div class="po-title">${showText() ? `<b>${P.title}</b><i>${P.author}</i>` : ''}</div>
-      <div class="po-row">${P.lines.map((ln, i) => `<button class="po-frame${revealed ? ' in' : ''}" data-i="${i}">${poemPic(pid, i, 190)}${showText() ? `<span>${ln}</span>` : ''}</button>`).join('')}</div>`;
+    const Z = POEM_ZY[pid];
+    curPid = pid;
+    board.innerHTML = `<div class="po-title">${showText() ? `<b>${zyText(P.title, Z.title)}</b><i>${zyText(P.author, Z.author)}</i>` : ''}</div>
+      <div class="po-row">${P.lines.map((ln, i) => `<button class="po-frame${revealed ? ' in' : ''}" data-i="${i}">${poemPic(pid, i, 190)}${showText() ? `<span>${zyText(ln, Z.lines[i])}</span>` : ''}</button>`).join('')}</div>`;
     board.classList.add('show');
   }
   const frame = (i) => $(`.po-frame[data-i="${i}"]`, board);
@@ -89,9 +107,11 @@ export function mountPoem(stage, { profile, onExit }) {
       const f = frame(i);
       f.classList.add('in', 'on');
       sfx('pop');
+      strip([i]);
       await host(`po_${pid}_${i + 1}`);
       f.classList.remove('on');
     }
+    strip(null);
   }
   // 跟著念：老師念一句，小孩跟著念，念完點那張圖（一起玩一人一句）
   async function echo(pid) {
@@ -99,6 +119,7 @@ export function mountPoem(stage, { profile, onExit }) {
     for (let i = 0; i < 4; i += 1) {
       const f = frame(i);
       f.classList.add('on');
+      strip([i]);
       await host(`po_${pid}_${i + 1}`);
       await tapOne(f, { call, cleanups: ctl.cleanups });
       guard();
@@ -108,6 +129,7 @@ export function mountPoem(stage, { profile, onExit }) {
       burst(c.x, c.y, { n: 8, kind: 'star', spread: 100 });
       await pause(250);
     }
+    strip(null);
     await host('po_echo_ok');
   }
   // 接下一句：老師念一句，選下一句的圖（3 歲兩張、對的發亮；6 歲三張，都是同一首詩的）
@@ -200,7 +222,9 @@ export function mountPoem(stage, { profile, onExit }) {
       await host('po_together');
       $$('.po-frame', board).forEach((f) => f.classList.add('in'));
       board.classList.add('all-on');
+      strip([0, 1, 2, 3]);
       await host(`po_${pid}_all`);
+      strip(null);
       board.classList.remove('all-on');
       kids.forEach((id) => {
         const s = poemState(id);
@@ -217,7 +241,9 @@ export function mountPoem(stage, { profile, onExit }) {
         await host(`po_${rv}_t`);
         await nextLine(rv, 1);
         board.classList.add('all-on');
+        strip([0, 1, 2, 3]);
         await host(`po_${rv}_all`);
+        strip(null);
         board.classList.remove('all-on');
         kids.forEach((id) => { const r = rec(id, rv); r.n += 1; r.last = dateKey(); });
       }

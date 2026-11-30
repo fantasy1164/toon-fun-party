@@ -2206,13 +2206,14 @@ body.turn-xz .tg .tg-ok:not(.play) { right: 150px; background: #19b45a; }
 .poem .chalk { display: none; }
 .poem .po-board { position: absolute; left: 250px; top: 70px; width: 900px; z-index: 8; display: none; flex-direction: column; align-items: center; pointer-events: none; }
 .poem .po-board.show { display: flex; }
-.poem .po-title { height: 56px; display: flex; gap: 18px; align-items: baseline; color: #fff; text-shadow: 0 3px 0 rgba(0,0,0,.35); }
-.poem .po-title b { font-size: 46px; letter-spacing: 6px; } .poem .po-title i { font-style: normal; font-size: 28px; opacity: .9; }
+.poem .po-title { height: 62px; display: flex; gap: 22px; align-items: center; color: #fff; text-shadow: 0 3px 0 rgba(0,0,0,.35); }
+.poem .po-title > b { font-size: 42px; } .poem .po-title > i { font-style: normal; font-size: 26px; opacity: .95; }
+.poem .po-title .zyt .zy { color: #fff6a8; text-shadow: 0 2px 0 rgba(0,0,0,.35); }
 .poem .po-row { display: flex; gap: 22px; }
 .poem .po-frame { width: 204px; padding: 7px; border: 0; border-radius: 22px; background: #fffaf0; box-shadow: 0 8px 0 rgba(0,0,0,.18); display: flex; flex-direction: column; align-items: center; gap: 4px;
   opacity: 0; transform: scale(.4) translateY(40px); transition: transform .45s cubic-bezier(.34,1.56,.64,1), opacity .3s, box-shadow .3s; pointer-events: auto; }
 .poem .po-frame svg { display: block; }
-.poem .po-frame span { font-size: 30px; font-weight: 800; color: #3a2a22; letter-spacing: 3px; }
+.poem .po-frame > span { font-size: 23px; color: #3a2a22; }
 .poem .po-frame.in { opacity: 1; transform: none; }
 .poem .po-frame.on, .poem .po-board.all-on .po-frame { box-shadow: 0 0 0 7px #ffd34d, 0 8px 0 rgba(0,0,0,.18); transform: scale(1.06); }
 .poem .po-frame.glow { box-shadow: 0 0 0 7px var(--glow, #ffd000), 0 0 26px var(--glow, #ffd000); animation: pulse .6s ease-in-out infinite alternate; }
@@ -2266,3 +2267,20 @@ body.turn-xz .tg .tg-ok:not(.play) { right: 150px; background: #19b45a; }
 /* 11/30 明星劇場 15 位：一排 8 塊 */
 .hall .hf-plaque { width: 140px; }
 .hall .hf-plaque > svg { width: 140px; height: 132px; }
+/* 國字＋注音（11/30 詩詞）：字的右邊直排注音，聲調在注音右邊、靠最後一個符號 */
+.zyt { display: inline-flex; align-items: center; white-space: nowrap; }
+.zyt .zc { display: inline-flex; align-items: center; margin: 0 .05em; }
+.zyt .zc b { font-weight: 800; line-height: 1; letter-spacing: 0; }
+.zyt .zy { position: relative; display: flex; flex-direction: column; align-items: center; font-size: .34em; line-height: 1.05; margin-left: .1em; padding-right: .62em; font-weight: 600; color: #4a3a8a; }
+.zyt .zy i { font-style: normal; display: block; }
+.zyt .zy em { position: absolute; font-style: normal; right: 0; line-height: 1; }
+.zyt .zy.n1 em.t { top: -.15em; }
+.zyt .zy.n2 em.t { top: .55em; }
+.zyt .zy.n3 em.t { top: 1.6em; }
+.zyt .zy em.lt { position: static; line-height: .6; }
+/* 詩詞：念到的那一句放大（國字＋注音），全部一起念時兩句一排 */
+.poem .po-read { position: absolute; left: 250px; top: 432px; width: 900px; z-index: 8; display: none; flex-direction: column; align-items: center; gap: 10px; padding: 16px 10px; border-radius: 26px; background: rgba(255, 250, 240, .96); box-shadow: 0 10px 0 rgba(0, 0, 0, .15); pointer-events: none; }
+.poem .po-read.show { display: flex; animation: popin .3s ease-out; }
+.poem .po-read .po-rr { display: flex; gap: 56px; justify-content: center; }
+.poem .po-read .po-ln { font-size: 62px; color: #3a2a22; }
+.poem .po-read.all .po-ln { font-size: 48px; }
