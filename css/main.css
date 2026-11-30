@@ -191,22 +191,31 @@ html, body {
 .gift.away .card { transition: transform .6s ease-in, opacity .6s; transform: translate(480px, -420px) scale(.1); opacity: 0; }
 
 /* ---------- 陳列櫃 ---------- */
-.cabinet { position: absolute; inset: 0; z-index: 40; background: rgba(40, 30, 20, .55); display: flex; align-items: center; justify-content: center; gap: 30px; animation: fadein .25s; }
-.cabinet.two { --cell: 84px; }
-.cabinet .unit { background: #b9824f; border: 14px solid #8a5a2b; border-radius: 28px; padding: 70px 22px 22px; position: relative; }
-.cabinet .unit .owner { position: absolute; left: 50%; top: -60px; width: 120px; height: 120px; margin-left: -60px; border-radius: 50%; border: 8px solid #fff; overflow: hidden; background: #fff; }
-.cabinet .shelf { display: grid; grid-template-columns: repeat(var(--cols, 5), var(--cell, 110px)); gap: 10px; }
-.cabinet .shelf .slot { width: var(--cell, 110px); height: var(--cell, 110px); background: #e9c89c; border-radius: 16px; border-bottom: 10px solid #8a5a2b; display: flex; align-items: center; justify-content: center; position: relative; }
+.cabinet { position: absolute; inset: 0; z-index: 40; background: rgba(40, 30, 20, .55); display: flex; align-items: center; justify-content: center; animation: fadein .25s; }
+.cabinet .cab-body { display: flex; align-items: center; gap: 22px; }
+/* 角色分頁：兩欄頭像 */
+.cabinet .cab-rail { display: grid; grid-template-columns: repeat(2, 76px); gap: 8px; padding: 12px; background: #8a5a2b; border-radius: 26px; max-height: 860px; }
+.cabinet .cab-tab { width: 76px; height: 76px; padding: 0; border: 0; border-radius: 50%; background: #e9c89c; display: flex; align-items: center; justify-content: center; overflow: hidden; position: relative; box-shadow: 0 5px 0 rgba(0, 0, 0, .2); }
+.cabinet .cab-tab svg { display: block; }
+.cabinet .cab-tab.on { background: #fff6c8; box-shadow: 0 0 0 6px #ffd34d, 0 5px 0 rgba(0, 0, 0, .2); }
+.cabinet .cab-tab.full::after { content: '★'; position: absolute; right: 2px; top: -4px; font-size: 26px; color: #ffc400; text-shadow: 0 2px 0 #b07a00; }
+.cabinet .unit { background: #b9824f; border: 14px solid #8a5a2b; border-radius: 28px; padding: 18px 22px 22px; position: relative; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.cabinet .unit .u-head { display: flex; align-items: center; gap: 16px; min-height: 96px; }
+.cabinet .unit .owner { width: 96px; height: 96px; flex: none; border-radius: 50%; border: 6px solid #fff; overflow: hidden; background: #fff; }
+.cabinet .unit .owner svg { display: block; width: 100%; height: 100%; }
+.cabinet.one { --cell: 190px; } .cabinet.one .shelf.nm { --cell: 150px; }
+.cabinet.two { --cell: 128px; } .cabinet.two .shelf.nm { --cell: 118px; }
+.cabinet .shelf { display: grid; grid-template-columns: repeat(var(--cols, 3), var(--cell)); gap: 12px; }
+.cabinet .shelf .slot { width: var(--cell); height: var(--cell); padding: 0; border: 0; background: #e9c89c; border-radius: 18px; border-bottom: 10px solid #8a5a2b; display: flex; align-items: center; justify-content: center; position: relative; }
 .cabinet .shelf .slot.empty { background: #d9b588; }
-.cabinet .shelf .slot .thing { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+.cabinet .shelf .slot.empty .thing { filter: grayscale(1) brightness(.75) contrast(.6); opacity: .28; }
+.cabinet .shelf .slot .thing { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; pointer-events: none; }
 .cabinet .shelf .slot .thing svg { width: 80%; height: 80%; }
-.cabinet .unit.draggable .slot.have { cursor: grab; }
-.cabinet .shelf .slot.lifted .thing { opacity: .25; }
-.cabinet .shelf .slot.over { box-shadow: 0 0 0 6px #ffd34d; }
-.drag-ghost { position: absolute; left: 0; top: 0; width: 110px; height: 110px; z-index: 60; pointer-events: none; filter: drop-shadow(0 10px 8px rgba(0, 0, 0, .3)); }
-.drag-ghost svg { width: 100%; height: 100%; }
-.cabinet .shelf .slot .dots { position: absolute; right: 6px; top: 6px; display: flex; gap: 3px; }
-.cabinet .shelf .slot .dots i { width: 10px; height: 10px; border-radius: 50%; background: #ff7fa8; }
+.cabinet .shelf .slot.new { box-shadow: 0 0 0 5px #fff6a8, 0 0 22px 6px #ffd34d; }
+.cabinet .shelf .slot.hop .thing { animation: cab-hop .5s ease-out; }
+@keyframes cab-hop { 0% { transform: none; } 40% { transform: translateY(-22px) scale(1.12); } 100% { transform: none; } }
+.cabinet .shelf .slot .dots { position: absolute; right: 8px; top: 8px; display: flex; gap: 3px; }
+.cabinet .shelf .slot .dots i { width: 11px; height: 11px; border-radius: 50%; background: #ff7fa8; }
 .cabinet .close { right: 30px; top: 30px; width: 92px; height: 92px; }
 
 /* ---------- 休息／睡覺 ---------- */
@@ -300,7 +309,7 @@ html, body {
 .stamping .party .char { animation: jump .32s ease-out infinite alternate; }
 
 /* 陳列櫃裡的印章卡 */
-.cabinet .unit .card-row { margin-bottom: 18px; display: flex; justify-content: center; }
+.cabinet .unit .card-row { display: flex; justify-content: center; }
 .cabinet .unit .stamp-card { padding: 10px 14px; gap: 10px; border-width: 4px; border-radius: 18px; }
 .cabinet .unit .stamp-card .card-head { display: none; }
 .cabinet .unit .stamp-card .card-grid { gap: 8px; }
@@ -2284,3 +2293,6 @@ body.turn-xz .tg .tg-ok:not(.play) { right: 150px; background: #19b45a; }
 .poem .po-read .po-rr { display: flex; gap: 56px; justify-content: center; }
 .poem .po-read .po-ln { font-size: 62px; color: #3a2a22; }
 .poem .po-read.all .po-ln { font-size: 48px; }
+.cabinet.two .unit .stamp-card { padding: 8px 10px; }
+.cabinet.two .unit .stamp-card .card-grid { gap: 5px; }
+.cabinet.two .unit .owner { width: 84px; height: 84px; }

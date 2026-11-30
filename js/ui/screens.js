@@ -10,7 +10,7 @@ import * as weather from '../core/weather.js';
 import * as fest from '../core/festival.js';
 import { NIGHTCAP } from '../art/characters.js';
 import { TREE_ICON } from '../art/xmas.js';
-import { state, save, shelfLayout, swapShelf, SHELF_COLS, restUntil, isResting, canPlay } from '../core/store.js';
+import { state, save, restUntil, isResting, canPlay } from '../core/store.js';
 import { characterSvg, avatarSvg } from '../art/characters.js';
 import { SERIES, itemSvg } from '../art/items.js';
 import { cardHtml } from './stamps.js';
@@ -335,78 +335,84 @@ function showRest(stage, { onParent, ph, onEnglish = null }) {
 }
 
 // ---------- 陳列櫃 ----------
+// 陳列櫃（11/30 改版）：獎品太多放不下 → 一個角色一頁。
+// 左邊（兩人時在中間）一排角色頭像當分頁，點誰就看誰的那一系列；
+// 還沒拿到的顯示灰色剪影，收集滿一整套分頁上會有金星星。
+const FACE_VB = { dudu: '20 10 200 200', kiki: '20 10 200 200' };
+function cabTabs() {
+  const chars = ['dudu', 'kiki', 'bobo', 'mian', 'gugu', 'pupu', 'doudou', 'tiaotiao', 'yuanyuan', 'lili', 'yongyong', 'gaogao', 'sensen', 'lulu', 'banban'];
+  const tabs = chars.filter((c) => SERIES[c]).map((c) => ({ key: c, items: SERIES[c], icon: `<svg viewBox="${FACE_VB[c] || '20 10 200 200'}" width="64" height="64">${characterSvg(c)}</svg>` }));
+  const it = (id) => itemSvg(id, 60);
+  tabs.push({ key: 'plush', items: SERIES.plush, icon: it('zp_panda') });
+  tabs.push({ key: 'fig', items: Object.keys(SERIES).filter((k) => k.startsWith('fig_')).flatMap((k) => SERIES[k]), icon: it('fig_beluga') });
+  // 節日、生日卡：拿到過才出現（不先劇透）
+  tabs.push({ key: 'newyear', items: SERIES.newyear, icon: it('ny_lantern'), seasonal: true });
+  tabs.push({ key: 'special', items: SERIES.special, icon: it('xmas_globe'), seasonal: true });
+  return tabs;
+}
+
 export function openCabinet(root, memberIds) {
   ensureInkFilter();
+  const two = memberIds.length > 1;
+  const owns = (id, item) => (state.profiles[id].collection[item] || 0) > 0;
+  const tabs = cabTabs();
+  // 生日卡、其他不在系列裡的東西（例如兄弟姊妹做的卡片）
+  const known = new Set(tabs.flatMap((t) => t.items));
+  const extra = [...new Set(memberIds.flatMap((id) => Object.keys(state.profiles[id].collection).filter((k) => owns(id, k) && !known.has(k))))];
+  if (extra.length) tabs.push({ key: 'cards', items: extra, icon: itemSvg(extra[0], 60), seasonal: true, ownedOnly: true });
+  const shown = tabs.filter((t) => !t.seasonal || memberIds.some((id) => t.items.some((x) => owns(id, x))));
+  // 先翻到最新拿到的那一系列
+  const last = memberIds.map((id) => state.profiles[id].lastItem).find(Boolean);
+  let cur = shown.find((t) => last && t.items.includes(last)) || shown[0];
+
+  const full = (t) => memberIds.every((id) => t.items.every((x) => owns(id, x)));
+  const railHtml = () => shown.map((t) => `<button class="cab-tab${t === cur ? ' on' : ''}${full(t) ? ' full' : ''}" data-k="${t.key}">${t.icon}</button>`).join('');
   const unitHtml = (id) => {
     const col = state.profiles[id].collection;
-    const shelf = shelfLayout(id);
-    const drag = PROFILES[id].level === 'hard';
-    const slots = shelf.map((item, i) => {
-      const n = item ? col[item] || 0 : 0;
+    const list = cur.ownedOnly ? cur.items.filter((x) => owns(id, x)) : cur.items;
+    const lastMine = state.profiles[id].lastItem;
+    const slots = list.map((item) => {
+      const n = col[item] || 0;
       const dots = n > 1 ? `<span class="dots">${'<i></i>'.repeat(Math.min(n, 5))}</span>` : '';
-      return `<div class="slot ${item ? 'have' : 'empty'}" data-i="${i}">${item ? `<div class="thing">${itemSvg(item, 96)}</div>${dots}` : ''}</div>`;
+      return `<button class="slot ${n ? 'have' : 'empty'}${item === lastMine ? ' new' : ''}" data-item="${item}"><div class="thing">${itemSvg(item, 96)}</div>${dots}</button>`;
     }).join('');
-    const card = state.profiles[id].stamp ? `<div class="card-row">${cardHtml(id, memberIds.length > 1 ? 38 : 54)}</div>` : '';
-    return `<div class="unit ${drag ? 'draggable' : ''}" data-id="${id}"><div class="owner">${avatarSvg(id, 104)}</div>${card}
-      <div class="shelf" style="--cols:${SHELF_COLS}">${slots}</div></div>`;
+    const card = state.profiles[id].stamp ? `<div class="card-row">${cardHtml(id, two ? 17 : 40)}</div>` : '';
+    const cols = list.length > 6 ? (two ? 3 : 4) : 3;
+    return `<div class="unit" data-id="${id}"><div class="u-head"><div class="owner">${avatarSvg(id, 96)}</div>${card}</div>
+      <div class="shelf n${list.length > 6 ? 'm' : 's'}" style="--cols:${cols}">${slots}</div></div>`;
+  };
+  const units = () => memberIds.map(unitHtml);
+  const body = () => {
+    const u = units();
+    const rail = `<div class="cab-rail">${railHtml()}</div>`;
+    return two ? `${u[0]}${rail}${u[1]}` : `${rail}${u[0]}`;
   };
   save();
-  const node = el(`<div class="cabinet ${memberIds.length > 1 ? 'two' : ''}">${memberIds.map(unitHtml).join('')}<button class="round-btn close">${ICON.close}</button></div>`);
+  const node = el(`<div class="cabinet ${two ? 'two' : 'one'}"><div class="cab-body">${body()}</div><button class="round-btn close">${ICON.close}</button></div>`);
   root.appendChild(node);
   sfx('whoosh');
   const close = () => { sfx('tap'); node.remove(); };
   onTap($('.close', node), close);
   // 點櫃子以外的地方也可以關
   node.addEventListener('pointerdown', (e) => { if (e.target === node) close(); });
-
-  // 6 歲版：拖曳收藏品換位置
-  $$('.unit.draggable', node).forEach((unit) => {
-    const id = unit.dataset.id;
-    let drag = null;
-    const stageEl = document.getElementById('stage');
-    const toStage = (e) => {
-      const r = stageEl.getBoundingClientRect();
-      const k = r.width / 1200;
-      return { x: (e.clientX - r.left) / k, y: (e.clientY - r.top) / k };
-    };
-    unit.addEventListener('pointerdown', (e) => {
-      const slot = e.target.closest('.slot.have');
-      if (!slot) return;
-      e.preventDefault();
-      const p = toStage(e);
-      const ghost = el(`<div class="drag-ghost">${slot.querySelector('.thing').innerHTML}</div>`);
-      stageEl.appendChild(ghost);
-      ghost.style.transform = `translate(${p.x - 55}px, ${p.y - 55}px)`;
-      slot.classList.add('lifted');
-      drag = { slot, ghost, pid: e.pointerId };
-      unit.setPointerCapture?.(e.pointerId);
+  // 換分頁、點收藏品跳一下
+  $('.cab-body', node).addEventListener('pointerdown', (e) => {
+    const tab = e.target.closest('.cab-tab');
+    if (tab) {
+      const t = shown.find((x) => x.key === tab.dataset.k);
+      if (!t || t === cur) return;
+      cur = t;
       sfx('pop');
-    });
-    unit.addEventListener('pointermove', (e) => {
-      if (!drag || e.pointerId !== drag.pid) return;
-      const p = toStage(e);
-      drag.ghost.style.transform = `translate(${p.x - 55}px, ${p.y - 55}px)`;
-      $$('.slot', unit).forEach((s) => s.classList.remove('over'));
-      document.elementFromPoint(e.clientX, e.clientY)?.closest?.('.slot')?.classList.add('over');
-    });
-    const end = (e) => {
-      if (!drag || e.pointerId !== drag.pid) return;
-      const target = document.elementFromPoint(e.clientX, e.clientY)?.closest?.('.slot');
-      const { slot, ghost } = drag;
-      drag = null;
-      ghost.remove();
-      slot.classList.remove('lifted');
-      $$('.slot', unit).forEach((s) => s.classList.remove('over'));
-      if (!target || !unit.contains(target) || target === slot) return;
-      swapShelf(id, +slot.dataset.i, +target.dataset.i);
-      unit.outerHTML = unitHtml(id);
+      $('.cab-body', node).innerHTML = body();
+      return;
+    }
+    const slot = e.target.closest('.slot.have');
+    if (slot) {
       sfx('sparkle');
-      // 重新綁定事件：直接重開一次櫃子
-      node.remove();
-      openCabinet(root, memberIds);
-    };
-    unit.addEventListener('pointerup', end);
-    unit.addEventListener('pointercancel', end);
+      slot.classList.remove('hop');
+      void slot.offsetWidth;
+      slot.classList.add('hop');
+    }
   });
   return node;
 }
