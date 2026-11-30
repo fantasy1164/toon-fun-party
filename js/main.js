@@ -75,6 +75,23 @@ setupStageCamera(stage);
 const inParent = (e) => e.target.closest?.('.parent, .install, .en-list');   // 這些地方要能用手指滑
 document.addEventListener('touchmove', (e) => { if (!inParent(e)) e.preventDefault(); }, { passive: false });
 document.addEventListener('gesturestart', (e) => e.preventDefault());
+// 11/30：小孩寫字時好幾根手指一起碰螢幕，iOS 可能把畫面放大或捲動一點點（看不太出來，但手指位置會偏，
+// 要重開 app 才好）。第二根手指一碰到就擋掉縮放；萬一已經放大或捲動，自動拉回原狀
+document.addEventListener('touchstart', (e) => { if (e.touches.length > 1 && !inParent(e)) e.preventDefault(); }, { passive: false });
+const vpMeta = document.querySelector('meta[name=viewport]');
+function unzoom() {
+  if (window.scrollX || window.scrollY) window.scrollTo(0, 0);
+  const vv = window.visualViewport;
+  if (vv && vpMeta && Math.abs(vv.scale - 1) > 0.01) {
+    const c = vpMeta.content;
+    vpMeta.content = c.replace('maximum-scale=1', 'maximum-scale=1.01');
+    setTimeout(() => { vpMeta.content = c; fit(); }, 60);
+  }
+}
+window.visualViewport?.addEventListener('resize', unzoom);
+window.visualViewport?.addEventListener('scroll', unzoom);
+window.addEventListener('scroll', unzoom);
+document.addEventListener('touchend', () => setTimeout(unzoom, 250));
 document.addEventListener('contextmenu', (e) => e.preventDefault());
 document.addEventListener('dblclick', (e) => e.preventDefault());
 document.addEventListener('pointerdown', unlock);

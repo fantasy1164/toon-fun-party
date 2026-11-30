@@ -120,9 +120,16 @@ export function makePad(root, { syms, left, top, size, cleanups = [], onPen = nu
   // ---------- 收筆畫 ----------
   let onStroke = null;   // (cellIndex, points) => void
   let drawing = null;
+  // 11/30：不用 getScreenCTM。小孩好幾根手指一起碰到螢幕後，iPad 的 getScreenCTM 會跟手指位置對不起來
+  // （越下面偏越多，下面那格寫出來整個偏掉），改用每一筆開始時量的方框換算，跟手指座標用同一套基準
+  let box = null;
+  const measure = () => {
+    const r = svg.getBoundingClientRect();
+    box = { l: r.left, t: r.top, sx: 100 / r.width, sy: (n * 100) / r.height };
+  };
   const toLocal = (e) => {
-    const pt = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse());
-    return [pt.x, pt.y];
+    if (!box) measure();
+    return [(e.clientX - box.l) * box.sx, (e.clientY - box.t) * box.sy];
   };
   svg.addEventListener('pointerdown', (e) => {
     if (!onStroke || drawing) return;
@@ -131,6 +138,7 @@ export function makePad(root, { syms, left, top, size, cleanups = [], onPen = nu
     } else if (penSeen && e.pointerType === 'touch') return;   // 用筆的時候手掌碰到螢幕不算
     e.preventDefault();
     svg.setPointerCapture?.(e.pointerId);
+    measure();
     const p = toLocal(e);
     drawing = { id: e.pointerId, pts: [p], el: path(`M${p[0]} ${p[1]}`, INK, 7.5) };
     gLive.appendChild(drawing.el);
@@ -150,6 +158,8 @@ export function makePad(root, { syms, left, top, size, cleanups = [], onPen = nu
     if (!drawing || e.pointerId !== drawing.id) return;
     const d = drawing;
     drawing = null;
+    // 其他手指碰到、系統把這一筆取消：太短的就當沒寫（不算一筆、不扣分）
+    if (e.type === 'pointercancel' && d.pts.length < 4) { d.el.remove(); return; }
     if (d.pts.length === 1) d.pts.push([d.pts[0][0] + 0.5, d.pts[0][1] + 0.5]);
     d.el.remove();
     const c = Math.max(0, Math.min(n - 1, Math.floor(d.pts[0][1] / 100)));
