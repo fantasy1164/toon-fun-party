@@ -2300,3 +2300,5 @@ body.turn-xz .tg .tg-ok:not(.play) { right: 150px; background: #19b45a; }
 .parent .stamp-row .mk { margin-top: 10px; border-top: 2px dashed #eadcc4; padding-top: 8px; }
 .parent .stamp-row .mk summary { cursor: pointer; font-size: 22px; color: #8a5a2b; font-weight: bold; padding: 6px 0; }
 .parent .chip.mk-day { padding: 6px 14px; font-size: 22px; }
+.parent .test .vmiss { margin: 6px 0 10px; padding-left: 22px; font-size: 18px; line-height: 1.6; }
+.parent .test .vmiss code { background: #f3ead8; padding: 0 6px; border-radius: 6px; }

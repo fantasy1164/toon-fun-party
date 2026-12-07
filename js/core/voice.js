@@ -1,13 +1,31 @@
 // 角色說話。優先播放 assets/voice 裡的語音檔；還沒有檔案時，
 // 暫時用裝置內建的語音合成（依角色調整音高與語速）當佔位。
 import { CHARACTERS, GUESTS } from '../config.js';
-import { lineText, lineHasName } from '../data/lines.js';
+import { LINES, lineText, lineHasName } from '../data/lines.js';
 import { getCtx, getVoiceBus, duck } from './audio.js';
 
 let available = new Map();   // 台詞代號 → 檔名（含副檔名）
 const buffers = new Map();
 let token = 0;
 let currentSource = null;
+
+// 沒有語音檔、改用電腦念的台詞，記下來給家長頁「測試」分頁看（12/07 盤點用）
+const MISS_KEY = 'tfp-voice-miss';
+export function voiceMisses() {
+  try { return JSON.parse(localStorage.getItem(MISS_KEY) || '[]'); } catch { return []; }
+}
+export function clearVoiceMisses() { try { localStorage.removeItem(MISS_KEY); } catch { /* 忽略 */ } }
+function noteMiss(charId, lineId, who, why) {
+  const k = `${charId}/${lineId}${who ? '.' + who : ''}`;
+  (window.__voiceMiss ||= []).push(`${k} ${why}`);
+  console.warn('[voice] 沒有語音檔', k, why);
+  try {
+    const list = voiceMisses();
+    const old = list.find((x) => x.k === k);
+    if (old) { old.n += 1; old.at = Date.now(); } else list.unshift({ k, why, n: 1, at: Date.now() });
+    localStorage.setItem(MISS_KEY, JSON.stringify(list.slice(0, 200)));
+  } catch { /* 忽略 */ }
+}
 
 export async function loadVoiceManifest() {
   try {
@@ -154,7 +172,7 @@ export async function speak(charId, lineId, { name = '', who = '', node = null }
   stopCurrent();
   const my = token;
   const text = lineText(lineId, charId, name);
-  if (!text) return;
+  if (!text) { noteMiss(charId, lineId, '', '沒有這句台詞'); return; }
   window.__said?.push(`${charId}/${lineId}`);   // 測試用：記錄說過的台詞
   speakingToken = my;
   node?.classList.add('talking');
@@ -164,6 +182,10 @@ export async function speak(charId, lineId, { name = '', who = '', node = null }
     let played = false;
     if (available.has(key)) {
       try { played = await playFile(key, my); } catch { played = false; }
+    } else if (available.size) {
+      const l = LINES[lineId];
+      noteMiss(charId, lineId, lineHasName(lineId, charId) ? who : '',
+        l && typeof l === 'object' && !l[charId] ? '這個角色沒有這句' : lineHasName(lineId, charId) && !['yh', 'xz', 'both'].includes(who) ? '有名字但沒說是誰' : '缺檔');
     }
     if (!played && my === token) await playTts(text, charId, my);
   } finally {

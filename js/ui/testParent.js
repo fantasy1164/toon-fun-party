@@ -4,6 +4,7 @@ import { now, dateKey, testSettings, TEST_KEY, testing } from '../core/clock.js'
 import { cnyDate, birthday } from '../core/festival.js';
 import { drillDay } from './quake.js';
 import { EN_END, SEA_SHOWS, ZOO_HOURS } from '../config.js';
+import { voiceMisses, clearVoiceMisses } from '../core/voice.js';
 
 export const WX_TEST = [['', '真實'], ['clear', '晴天'], ['cloudy', '多雲'], ['rain', '下雨'], ['storm', '雷雨'], ['fog', '起霧'], ['hot', '很熱'], ['cold', '很冷'], ['windy', '強風']];
 const WEEK = '日一二三四五六';
@@ -146,7 +147,20 @@ export function testSection() {
     <p class="note">本月地震演習：${+realD.slice(5, 7)} 月 ${drillDay(realD.slice(0, 7))} 日起，早上 8 點到晚上 7 點第一次進選房間時（${['yh', 'xz'].map((id) => `${id === 'yh' ? '妍卉' : '向澤'}${state.profiles[id].quakeMonth === dateKey().slice(0, 7) ? '已演習' : '還沒演習'}`).join('、')}）</p>
     <button class="quiet small" data-act="t-quake">${state.quakeForce ? '已設定：下次進選房間會地震演習' : '下次進選房間就地震演習'}</button>
     <button class="quiet small" data-act="sync-test">雲端同步測試</button>
-    <button class="quiet small" data-act="perf-test">立體感效能測試</button>`;
+    <button class="quiet small" data-act="perf-test">立體感效能測試</button>
+
+    <h3>沒有語音的台詞</h3>
+    ${voiceMissHtml()}`;
+}
+
+// 12/07：玩的時候遇到沒有語音檔、改用電腦念的台詞，記在這台裝置上，方便回報
+function voiceMissHtml() {
+  const list = voiceMisses();
+  if (!list.length) return '<p class="note">目前沒有。玩的時候如果有角色用電腦的聲音說話，會記在這裡。</p>';
+  const d = (t) => { const x = new Date(t); return `${x.getMonth() + 1}/${x.getDate()} ${x.getHours()}:${p2(x.getMinutes())}`; };
+  return `<p class="note">這台裝置上遇到過 ${list.length} 句（截圖給 Claude 就能補）：</p>
+    <ul class="vmiss">${list.slice(0, 40).map((m) => `<li><code>${m.k}</code> ${m.why}　×${m.n}　<small>${d(m.at)}</small></li>`).join('')}</ul>
+    <button class="quiet small" data-act="t-vmiss-clear">清除紀錄</button>`;
 }
 
 function rerender(node) {
@@ -175,6 +189,7 @@ export function testClick(act, e, node) {
     apply({ date: b.dataset.d, hour: +b.dataset.h, weather: draft.weather, nolimit: draft.nolimit });
     return true;
   }
+  if (act === 't-vmiss-clear') { clearVoiceMisses(); rerender(node); return true; }
   if (act === 't-real') { localStorage.removeItem(TEST_KEY); location.reload(); return true; }
   if (act === 't-quake') {
     state.quakeForce = true;

@@ -301,7 +301,8 @@ export function showClosed(stage, { reason, onParent, onEnglish = null }) {
     if (t - last < 5000) return;
     last = t;
     sfx('snore');
-    speak(pick(['dudu', 'kiki']), eveNight ? 'sleeping_eve' : 'sleeping', { name: '', who: '' });
+    // 嘟嘟那句有叫名字（妍卉、向澤也去睡覺吧），要用兩個人的名字版本，不然找不到語音檔（12/07）
+    speak(pick(['dudu', 'kiki']), eveNight ? 'sleeping_eve' : 'sleeping', { name: PROFILES.both.name, who: 'both' });
   });
   return node;
 }
@@ -329,7 +330,7 @@ function showRest(stage, { onParent, ph, onEnglish = null }) {
     if (t - last < 5000) return;
     last = t;
     sfx('tap');
-    speak(pick(['dudu', 'kiki']), art.cls === 'park' && weather.niceOutside(ph) ? 'resting_sunny' : 'resting', { name: '', who: '' });
+    speak(pick(['dudu', 'kiki']), art.cls === 'park' && weather.niceOutside(ph) ? 'resting_sunny' : 'resting', { name: PROFILES.both.name, who: 'both' });
   });
   return node;
 }
