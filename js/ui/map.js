@@ -19,9 +19,16 @@ import { santaPop } from './xmas.js';
 import { bdGreet } from './hub.js';
 import { ICON } from './screens.js';
 import { islandBack, areaExt, tramExt, snackExt, giftExt, pierExt, MAP_SHIP, AREAS } from '../art/island.js';
-import { ZOO_HOURS, SEA_HOURS, SEA_SHOWS, SEA_SHOW_LEN } from '../config.js';
+import { ZOO_HOURS, SEA_HOURS, SEA_SHOWS, SEA_SHOW_LEN, XITOU_HOURS } from '../config.js';
 import { HUB_BALLOONS } from '../art/party.js';
 import { HUB_NY } from '../art/newyear.js';
+import { xitouExt } from '../art/xitou.js';
+
+// 溪頭自然教育園區（12/13）：照真實溪頭，早上 7 點開放入園、下午 5 點以後停止入園
+export function xitouOpen() {
+  const h = hour();
+  return h >= XITOU_HOURS.open && h < XITOU_HOURS.lastEntry;
+}
 
 // 遊樂園：週末、過年才開，早上 9 點到晚上 7 點
 export function amuseOpen() {
@@ -105,7 +112,7 @@ export function showMap(stage, profile, zone = 'city', { arrive = null } = {}) {
       home: () => homeMini(ph, { newyear: !!ny }), car: () => garageExt(ph), station: () => stationExt(ph),
       school: () => schoolExt(ph), library: () => libraryExt(ph), park: () => parkExt(ph), clinic: () => clinicExt(ph), dental: () => dentalExt(ph),
       theater: () => theaterExt(ph, { party: profile.members.some((id) => state.profiles[id].partyDue > 0) }), market: () => marketExt(ph), fire: () => fireExt(ph), police: () => policeExt(ph),
-      farm: () => farmExt(ph), amuse: () => amuseExt(ph, open), beach: () => beachExt(ph, beachOpen()), trail: () => trailExt(ph),
+      farm: () => farmExt(ph), amuse: () => amuseExt(ph, open), beach: () => beachExt(ph, beachOpen()), trail: () => trailExt(ph), xitou: () => xitouExt(ph),
       pier: () => pierExt(ph, { closed: zone === 'suburb' && !islandOpen(), side: zone === 'suburb' ? 'suburb' : 'island' }),
       tram: () => tramExt(ph), snack: () => snackExt(ph), gift: () => giftExt(ph),
       cable: () => cableExt(ph, { side: zone === 'island' ? 'zoo' : 'coast' }),
@@ -118,7 +125,7 @@ export function showMap(stage, profile, zone = 'city', { arrive = null } = {}) {
       ? Object.fromEntries(['tram', 'snack', 'gift', ...Object.keys(AREAS)].map((k) => [k, !zooUp]))
       : zone === 'coast'
         ? { tw: !seaIn, coral: !seaIn, world: !seaIn, plaza: !seaOpen(), whale: true, cable: !zooOpen({ entry: true }) }
-        : { amuse: !open, beach: !beachOpen(), pier: zone === 'suburb' && !islandOpen() };
+        : { amuse: !open, beach: !beachOpen(), pier: zone === 'suburb' && !islandOpen(), xitou: !xitouOpen() };
     const glow = city ? { park: weekend && !night, theater: theaterNews(profile), home: bids.length || ny } : { amuse: open };
     const back = city ? mapBack(ph, wx, { december: dec }) : zone === 'suburb' ? suburbBack(ph, wx) : zone === 'island' ? islandBack(ph, wx) : zone === 'coast' ? coastBack(ph, wx) : mountainBack(ph, wx);
     const kidsHtml = profile.members.map((id) => (useBody()
@@ -250,7 +257,7 @@ export function showMap(stage, profile, zone = 'city', { arrive = null } = {}) {
         sfx('wrong');
         btn.classList.add('nope');
         setTimeout(() => btn.classList.remove('nope'), 500);
-        let line = room === 'beach' ? 'map_beach_closed' : room === 'amuse' ? 'map_amuse_closed' : room === 'pier' ? 'map_island_closed' : 'map_zoo_closed';
+        let line = room === 'beach' ? 'map_beach_closed' : room === 'amuse' ? 'map_amuse_closed' : room === 'pier' ? 'map_island_closed' : room === 'xitou' ? 'map_xitou_closed' : 'map_zoo_closed';
         if (zone === 'coast') line = room === 'whale' ? 'sea_whale_closed' : room === 'cable' ? 'map_zoo_closed' : `sea_closed_${seaClosedWhy()}`;
         speak(guide, line, { name: profile.name, who: profile.id });
         return;

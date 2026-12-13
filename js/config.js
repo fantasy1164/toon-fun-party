@@ -77,6 +77,7 @@ export const REWARD_SLOTS = {
   dental: { day: [8, 18] },
   library: { day: [8, 18] },
   hike: { day: [7, 17] },
+  xitou: { day: [7, 17] },   // 溪頭大學池（12/13）
   bus: { day: [7, 20] },
   train: { day: [7, 20] },
   // 歡樂島動物園（11/17）：坐船、遊園車或逛展區、美食攤、紀念品店各一次
@@ -95,6 +96,8 @@ export const REWARD_SLOTS = {
 // 歡樂島動物園的開放時間：照臺北市立動物園（2026-11 查一次，之後不再查）
 // 每天 9:00–17:00，16:00 停止入園；7、8 月週六延長到 21:00（20:00 停止入園）；農曆除夕休園。
 // （每年 6 月的歲修休園日期不固定，遊戲裡不做；室內館輪流週一休館也不做）
+// 溪頭自然教育園區（12/13 查：交通部觀光署網站）：上午 7 點起開放入園，下午 5 點後停止入園
+export const XITOU_HOURS = { open: 7, lastEntry: 17 };
 export const ZOO_HOURS = { open: 9, close: 17, lastEntry: 16, summerSatClose: 21, summerSatLastEntry: 20 };
 
 // 歡樂島海生館的開放時間：照屏東國立海洋生物博物館（2026-11 查一次，之後不再查）。全年無休。

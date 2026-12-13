@@ -610,8 +610,8 @@ html, body {
 @keyframes treeL { 0% { transform: translate(-60px, 0) scale(.2); opacity: 1; } 100% { transform: translate(-560px, 230px) scale(1.8); opacity: 1; } }
 @keyframes treeR { 0% { transform: translate(60px, 0) scale(.2); opacity: 1; } 100% { transform: translate(560px, 230px) scale(1.8); opacity: 1; } }
 .car:not(.driving) .rtree { animation-play-state: paused !important; }
-.car .tlight, .car .crosswalk, .car .walkers, .car .ambulance, .car .park, .car .dfarm, .car .damuse, .car .mirror-amb { display: none; }
-.car.show-light .tlight, .car.show-cross .crosswalk, .car.show-walkers .walkers, .car.amb-pass .ambulance, .car.arrived.dest-park .park, .car.arrived.dest-farm .dfarm, .car.arrived.dest-amuse .damuse, .car.amb-mirror .mirror-amb { display: block; }
+.car .tlight, .car .crosswalk, .car .walkers, .car .ambulance, .car .park, .car .dfarm, .car .damuse, .car .dxitou, .car .mirror-amb { display: none; }
+.car.show-light .tlight, .car.show-cross .crosswalk, .car.show-walkers .walkers, .car.amb-pass .ambulance, .car.arrived.dest-park .park, .car.arrived.dest-farm .dfarm, .car.arrived.dest-amuse .damuse, .car.arrived.dest-xitou .dxitou, .car.amb-mirror .mirror-amb { display: block; }
 .car .tlight.red .l-red { fill: #ff3b3b; filter: drop-shadow(0 0 10px #ff3b3b); }
 .car .tlight.yellow .l-yellow { fill: #ffd34d; filter: drop-shadow(0 0 10px #ffd34d); }
 .car .tlight.green .l-green { fill: #3be37a; filter: drop-shadow(0 0 10px #3be37a); }
@@ -2302,3 +2302,31 @@ body.turn-xz .tg .tg-ok:not(.play) { right: 150px; background: #19b45a; }
 .parent .chip.mk-day { padding: 6px 14px; font-size: 22px; }
 .parent .test .vmiss { margin: 6px 0 10px; padding-left: 22px; font-size: 18px; line-height: 1.6; }
 .parent .test .vmiss code { background: #f3ead8; padding: 0 6px; border-radius: 6px; }
+/* ---------- 溪頭大學池（12/13） ---------- */
+.xitou .xt-sky { position: absolute; inset: 0; z-index: 1; opacity: 0; transition: opacity 1.2s; pointer-events: none; }
+.xitou .xt-sky > svg { width: 100%; height: 100%; display: block; }
+.xitou.sky .xt-sky { opacity: 1; box-shadow: 0 0 0 var(--bleed, 0px) #e8f2f2; }
+.xitou .xt-ginkgo span { position: absolute; opacity: 0; transition: opacity .8s; }
+.xitou.leaves .xt-ginkgo span { opacity: 1; }
+.xitou .xt-critter { display: none; width: 100px; height: 100px; }
+.xitou.sky .xt-critter { display: block; }
+.xitou .xt-critter .xt-leaves { position: absolute; left: -20px; top: -14px; pointer-events: none; transition: transform .8s, opacity .8s; }
+.xitou.peek .xt-critter .xt-leaves { transform: translate(46px, -46px) scale(.65); opacity: .35; }
+.xitou .xt-critter.seen > svg { animation: bob 1s ease-in-out infinite alternate; }
+.xitou .xt-fog { width: 420px; height: 200px; transition: opacity .8s, transform .8s; }
+.xitou .xt-fog.glow { filter: drop-shadow(0 0 3px var(--glow, #ffd000)); animation: xtFogPulse 1.1s ease-in-out infinite alternate; }
+@keyframes xtFogPulse { from { transform: translateX(-10px); } to { transform: translateX(10px); } }
+.xitou .xt-fog.gone { opacity: 0; transform: translateX(180px) scale(1.25); pointer-events: none; animation: none; }
+.xitou:not(.foggy) .xt-fog:not(.gone) { opacity: 0; pointer-events: none; }
+.xitou .xt-refl { border-radius: 50%; }
+.xitou .xt-refl.glow { background: rgba(255, 255, 255, .18); box-shadow: inset 0 0 0 6px var(--glow, #ffd000); filter: none; }
+.xitou.sky .xt-fog, .xitou.sky .xt-refl, .xitou.sky .xt-hand { display: none; }
+.xitou.shimmer .xt-reflect { animation: xtShim 1.6s ease-in-out 3; }
+@keyframes xtShim { 50% { opacity: .75; } }
+.xitou.shake .xt-bridge-art { animation: xtShake .22s ease-in-out infinite alternate; }
+@keyframes xtShake { from { transform: rotate(-.6deg); } to { transform: rotate(.6deg); } }
+.xitou.shake .p-char[data-who="kiki"] .char { animation: jump .25s ease-out infinite alternate; }
+.xitou .xt-stone { transition: transform .5s, opacity .5s; }
+.xitou .xt-stone.down { transform: translateY(70px); opacity: 0; }
+.xitou .xt-hand.hide { visibility: hidden; }
+.xitou.quiet .p-char .char { animation-play-state: paused; }

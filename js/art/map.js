@@ -37,6 +37,8 @@ export const ZONES = {
   mountain: {
     station: { box: [450, 650, 300, 178], door: [600, 650] },
     trail: { box: [120, 150, 400, 330], door: [330, 480], by: 'walk' },
+    // 溪頭大學池（12/13）：坐噗噗的車去
+    xitou: { box: [720, 150, 420, 300], door: [930, 446], by: 'car' },
   },
   // 歡樂島（11/17）：整座島是動物園
   island: ISLAND,
@@ -72,6 +74,7 @@ export function ridePath(zone, dest) {
     if (dest === 'fire') return [[BUS_STOP[0], ROAD_Y], [1160, ROAD_Y], [1160, 350], [d[0], 340]];
     return [[BUS_STOP[0], ROAD_Y], [d[0], ROAD_Y], [d[0], d[1] - 6]];
   }
+  if (zone === 'mountain') { const d = ZONES.mountain[dest].door; return [[800, 760], [800, 560], [d[0], 560], [d[0], d[1] + 4]]; }
   const d = ZONES.suburb[dest].door;
   if (dest === 'farm') return [[800, 760], [800, 560], [210, 560], d];
   if (dest === 'beach') return [[800, 760], [800, 560], [420, 560], [420, 640], [d[0] + 60, 640]];
@@ -159,10 +162,10 @@ export function mountainBack(ph, wx) {
     <path d="M0 470Q260 330 520 430Q800 320 1200 440V900H0Z" fill="${mid}"/>
     <path d="M0 600Q300 520 600 570Q900 520 1200 600V900H0Z" fill="${near}"/>
     <!-- 露營區、果園（裝飾） -->
-    <g transform="translate(820 440)"><path d="M0 80L60 0L120 80Z" fill="#ff9f43"/><path d="M60 0V80" stroke="#c9771f" stroke-width="4"/><path d="M140 80L190 14L240 80Z" fill="#5fa8e8"/><path d="M190 14V80" stroke="#3a7bd5" stroke-width="4"/>
+    <g transform="translate(950 696) scale(.8)"><path d="M0 80L60 0L120 80Z" fill="#ff9f43"/><path d="M60 0V80" stroke="#c9771f" stroke-width="4"/><path d="M140 80L190 14L240 80Z" fill="#5fa8e8"/><path d="M190 14V80" stroke="#3a7bd5" stroke-width="4"/>
       <path d="M90 104l12 -18l12 18Z" fill="#ffd34d"/><path d="M84 106h36" stroke="#8a5a2b" stroke-width="5"/></g>
     ${[[880, 640], [960, 660], [1040, 640], [1120, 660]].map(([x, y]) => `<g transform="translate(${x} ${y})"><rect x="-4" y="0" width="8" height="24" fill="#8a5a2b"/><circle cy="-10" r="22" fill="${n ? '#2f5a3a' : '#4caf50'}"/><circle cx="-8" cy="-14" r="5" fill="#ff6b5c"/><circle cx="8" cy="-4" r="5" fill="#ff6b5c"/><circle cx="2" cy="-20" r="5" fill="#ffc400"/></g>`).join('')}
-    <path d="M800 790V560H330V480" stroke="${n ? '#6a5f52' : '#d8c09a'}" stroke-width="26" fill="none" stroke-linejoin="round"/>
+    <path d="M800 790V560H330V480M800 560H930V446" stroke="${n ? '#6a5f52' : '#d8c09a'}" stroke-width="26" fill="none" stroke-linejoin="round"/>
     ${rails('M-20 840H1220', n)}
     ${pine(60, 560, 1.2)}${pine(120, 600, 1)}${pine(560, 470, 0.9)}${pine(700, 520, 1.1)}${pine(760, 470, 0.8)}${pine(1170, 520, 1.1)}${pine(80, 760, 1.2)}${pine(330, 740, 1)}
     ${weatherLayer(wx, ph, 0, 0, 1200, 900)}

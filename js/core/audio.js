@@ -144,6 +144,8 @@ const SFX = {
   alarm: (t) => { for (let k = 0; k < 2; k++) for (let i = 0; i < 3; i++) tone(3100, t + k * 1.1 + i * 0.25, 0.16, { type: 'square', gain: 0.06 }); },
   // 消防車鳴笛：高低兩音交替
   // 警察的哨子（11/30）：嗶——嗶，短短兩聲，有一點顫音
+  // 鳥叫（白耳畫眉）：兩三聲往上滑的口哨（12/13）
+  bird: (t) => { [0, 0.16, 0.3].forEach((d, i) => tone(1800 + i * 260, t + d, 0.12, { to: 2600 + i * 300, gain: 0.12 })); },
   whistle: (t) => { for (let i = 0; i < 2; i++) { for (let k = 0; k < 6; k++) tone(k % 2 ? 2350 : 2500, t + i * 0.32 + k * 0.035, 0.04, { type: 'sine', gain: 0.07 }); } },
   // 警車警笛（11/30）：比消防車快的高低交替
   police: (t) => { for (let i = 0; i < 6; i++) { tone(1150, t + i * 0.3, 0.15, { type: 'square', gain: 0.035 }); tone(820, t + i * 0.3 + 0.15, 0.15, { type: 'square', gain: 0.035 }); } },
@@ -408,6 +410,12 @@ const TRACKS = {
     style: 'breeze', bpm: 92, lead: 'triangle', leadGain: 0.18,
     melody: seq('C5 . D5 . E5 . G5 . . . E5 . G5 . A5 .  C6 . . . A5 . G5 . E5 . . . D5 . . .  F5 . G5 . A5 . C6 . . . A5 . G5 . E5 .  D5 . E5 . C5 . . . . . . . . . . .'),
     bass: seq('C3 . . . G2 . . . A2 . . . E2 . . .  F2 . . . C3 . . . G2 . . . G2 . . .  F2 . . . C3 . . . A2 . . . E2 . . .  G2 . . . C3 . . . C3 . . . . . . .'),
+  },
+  // ---- 溪頭大學池（12/13）：竹林裡的笛子（五聲音階、慢慢的、有風） ----
+  xitou: {
+    style: 'breeze', bpm: 84, lead: 'sine', leadGain: 0.2,
+    melody: seq('E5 . G5 . A5 . . .  G5 . E5 . D5 . . .  C5 . D5 . E5 . G5 .  E5 . . . . . . .  A5 . C6 . A5 . G5 .  E5 . G5 . A5 . . .  G5 . E5 . D5 . C5 .  D5 . . . . . . .'),
+    bass: seq('A2 . . . E3 . . .  C3 . . . G2 . . .  A2 . . . E3 . . .  C3 . . . G2 . . .  F2 . . . C3 . . .  A2 . . . E3 . . .  C3 . . . G2 . . .  G2 . . . D3 . . .'),
   },
   bath: {
     style: 'song', bpm: 112, lead: 'triangle', leadGain: 0.2,

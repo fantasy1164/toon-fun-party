@@ -1,6 +1,7 @@
 // 汽車內：從後座往前看。擋風玻璃外是會捲動的道路；後座三個位子（奇奇、小孩的安全座椅、嘟嘟）。舞台 1200x900。
 import { characterSvg, avatarSvg, kidBody, useBody } from './characters.js';
 import { weatherLayer, skyColors } from './bathroom.js';
+import { xitouShield } from './xitou.js';
 
 // 擋風玻璃範圍
 const W = { x: 140, y: 50, w: 920, h: 330 };
@@ -78,6 +79,8 @@ export function roadSvg(ph, wx) {
       <path d="M${cx + 60} ${bottom - 40}Q${cx + 140} ${horizon - 60} ${cx + 220} ${horizon + 40}Q${cx + 300} ${horizon + 120} ${cx + 400} ${horizon - 40}" fill="none" stroke="#e5484d" stroke-width="10"/>
       <g transform="translate(${cx - 10} ${bottom - 150})"><rect x="-120" y="40" width="240" height="110" fill="#ff8fb0"/><path d="M-136 46Q0 -30 136 46" fill="none" stroke="#ffd34d" stroke-width="20" stroke-linecap="round"/><rect x="-44" y="70" width="88" height="80" fill="#7a2a4a"/></g>
     </g>
+    <!-- 目的地：溪頭（12/13） -->
+    ${xitouShield(W, horizon, bottom, cx, night)}
     ${weatherLayer(wx, ph, W.x, W.y, W.w, W.h)}
   </g></g>
   <path d="M${W.x + 40} ${W.y}H${W.x + W.w - 40}Q${W.x + W.w} ${W.y} ${W.x + W.w} ${W.y + 60}V${bottom}H${W.x}V${W.y + 60}Q${W.x} ${W.y} ${W.x + 40} ${W.y}Z" fill="none" stroke="#2b2f3a" stroke-width="22"/>`;
